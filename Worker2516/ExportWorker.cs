@@ -5,7 +5,7 @@ sealed record RunState(string Status, DateTime? At, string[] Files, DateOnly? La
 sealed record ScheduleEntry(Guid Id, Settings Settings, ExportFiles Files);
 
 [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettings, ExportStore store) : BackgroundService
+sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettings, NetworkShares shares, ExportStore store) : BackgroundService
 {
     static readonly string SupplierLayoutsPath = Path.Combine(ExportStore.Data, "supplier-layouts.json");
     static readonly RunState EmptyState = new("Aguardando configuração", null, [], null);
@@ -141,7 +141,12 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
             try
             {
                 runId = store.BeginRun(run);
-                var result = await OracleExport.RunComparison(oracleSettings, job.Settings, job.Start, job.Date, job.Files, stop, ReportProgress);
+                log.LogInformation("Início da exportação {Source} (execução {RunId}). Filial {Branch}, fornecedor {Supplier},"
+                    + " período {From:dd/MM/yyyy} a {To:dd/MM/yyyy}, arquivos {Files}, pasta de saída {Output}.",
+                    run.Source, runId, job.Settings.Branch, job.Settings.Supplier, job.Start, job.Date, job.Files, job.Settings.Output);
+                var result = await OracleExport.RunComparison(oracleSettings, job.Settings, shares, job.Start, job.Date, job.Files, stop, ReportProgress);
+                log.LogInformation("Fim da exportação (execução {RunId}): {Status} Arquivos: {Generated}.",
+                    runId, result.Status, string.Join(", ", result.Files));
                 Finish(runId, run with
                 {
                     State = new(result.Status, DateTime.Now, result.Files, scheduled),
@@ -151,16 +156,26 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
             }
             catch (Exception error) when (!stop.IsCancellationRequested)
             {
-                log.LogError("Falha na exportação. Tipo: {Type}. Código: {Code}.", error.GetType().Name,
-                    error is Oracle.ManagedDataAccess.Client.OracleException oracle ? oracle.Number : null);
+                ExportProgress? step;
+                lock (gate) step = progress;
+                log.LogError(error,
+                    "Falha na exportação {Source} (execução {RunId}). Filial {Branch}, fornecedor {Supplier}, layout {Layout},"
+                    + " período {From:dd/MM/yyyy} a {To:dd/MM/yyyy}, arquivos {Files}, pasta de saída {Output}."
+                    + " Etapa: {Phase} {File} ({Index} de {Total}). Conta do serviço: {Account}.",
+                    run.Source, runId, job.Settings.Branch, job.Settings.Supplier, job.Settings.LayoutVersion,
+                    job.Start, job.Date, job.Files, job.Settings.Output,
+                    step?.Phase, step?.File, step?.Index, step?.Total,
+                    System.Security.Principal.WindowsIdentity.GetCurrent().Name);
                 var message = error switch
                 {
-                    Oracle.ManagedDataAccess.Client.OracleException oracleError => $"Falha Oracle ORA-{oracleError.Number:00000}.",
-                    InvalidDataException or InvalidOperationException => error.Message,
+                    Oracle.ManagedDataAccess.Client.OracleException oracleError => $"Falha Oracle: {Short(oracleError.Message)}",
+                    ExportOutputException or ShareConnectionException or InvalidDataException or InvalidOperationException => error.Message,
                     SqliteException => "Não foi possível registrar a execução no SQLite.",
                     System.Security.Cryptography.CryptographicException => "Reconfigure a senha Oracle na conta Windows que executa o worker.",
-                    _ => "Falha na execução. Consulte o log do serviço."
+                    _ => $"Falha na execução ({error.GetType().Name}: {Short(error.Message)})"
                 };
+                var where = step?.File is { } file ? $" Etapa: {step.Phase} · {file}." : "";
+                message += $"{where} Detalhes no log: {FileLoggerProvider.Folder}";
                 Finish(runId, run with { State = new(message, DateTime.Now, [], scheduled), Outcome = "failed" });
             }
             catch (OperationCanceledException) when (stop.IsCancellationRequested)
@@ -176,6 +191,12 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
                 lock (gate) busy = false;
             }
         }
+    }
+
+    static string Short(string text)
+    {
+        text = text.ReplaceLineEndings(" ").Trim();
+        return text.Length <= 300 ? text : text[..300] + "…";
     }
 
     void ReportProgress(ExportProgress value)

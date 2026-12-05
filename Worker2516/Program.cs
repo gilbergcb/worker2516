@@ -29,7 +29,9 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 });
 builder.WebHost.ConfigureKestrel(server => server.ListenLocalhost(builder.Configuration.GetValue<int?>("WorkerPort") ?? 25160));
 builder.Services.AddWindowsService(options => options.ServiceName = "WinThor2516");
+builder.Logging.AddProvider(new FileLoggerProvider());
 builder.Services.AddSingleton<OracleSettings>();
+builder.Services.AddSingleton<NetworkShares>();
 builder.Services.AddSingleton<ExportStore>();
 builder.Services.AddSingleton<ExportWorker>();
 builder.Services.AddHostedService(provider => provider.GetRequiredService<ExportWorker>());
@@ -152,6 +154,28 @@ app.MapPost("/api/oracle/test", async (OracleInput input, OracleSettings setting
     }
     catch (OperationCanceledException) { return Results.BadRequest("Tempo de conexão esgotado."); }
     catch (System.Security.Cryptography.CryptographicException) { return Results.BadRequest("Digite novamente a senha nesta conta Windows."); }
+});
+app.MapGet("/api/network-shares", (NetworkShares shares) => shares.View());
+app.MapPost("/api/network-shares", (ShareInput input, NetworkShares shares) =>
+{
+    try { shares.Save(input); return Results.Ok(shares.View()); }
+    catch (InvalidDataException e) { return Results.BadRequest(e.Message); }
+    catch (System.Security.Cryptography.CryptographicException) { return Results.BadRequest("Digite novamente a senha deste compartilhamento."); }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+    { return Results.Problem("A conta Windows do worker não conseguiu proteger ou salvar a credencial."); }
+});
+app.MapPost("/api/network-shares/test", (ShareInput input, NetworkShares shares) =>
+{
+    try { shares.Test(input); return Results.Ok(); }
+    catch (InvalidDataException e) { return Results.BadRequest(e.Message); }
+    catch (ShareConnectionException e) { return Results.BadRequest(e.Message); }
+    catch (System.Security.Cryptography.CryptographicException) { return Results.BadRequest("Digite novamente a senha deste compartilhamento."); }
+});
+app.MapPost("/api/network-shares/remove", (ShareInput input, NetworkShares shares) =>
+{
+    try { return shares.Remove(input.Share) ? Results.Ok(shares.View()) : Results.NotFound("Compartilhamento não encontrado."); }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+    { return Results.Problem("A conta Windows do worker não conseguiu atualizar as credenciais."); }
 });
 app.Run();
 

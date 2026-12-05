@@ -25,15 +25,58 @@ body{margin:0}
 ::selection{background:#bfe5de;color:var(--teal-dark)}
 .shell{max-width:1360px;margin:0 auto;padding:0 32px}
 .topbar{background:var(--teal-dark);color:white}
-.topbar .shell{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:24px}
-.brand h1{font-size:clamp(1.5rem,3vw,2.125rem);letter-spacing:-.025em;margin:0;line-height:1.15}
-.brand p{margin:5px 0 0;color:#c4e2de;font-size:.9rem}
+.topbar .shell{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.brand h1{font-size:clamp(1.25rem,2.4vw,1.6rem);letter-spacing:-.02em;margin:0;line-height:1.15}
+.brand p{margin:2px 0 0;color:#c4e2de;font-size:.85rem}
 .top-controls{display:flex;align-items:center;gap:10px;min-width:0}
 .oracle-alias{font-size:.82rem;font-weight:650;color:#e0f4f0;overflow-wrap:anywhere;text-align:right}
-main.shell{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);align-items:start;gap:24px;padding-block:32px}
-.panel{padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:14px;min-width:0}
+main.shell{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,1fr);align-items:start;gap:20px;padding-block:20px}
+.panel{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;min-width:0}
 .history-panel{grid-column:1/-1}
-.history-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 16px}
+.history-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:0 12px;align-items:end}
+.history-filters button{margin:10px 0}
+.history-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline;border-top:1px solid var(--line);padding:10px 0}
+.history-row .meta{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+.history-row .detail{grid-column:2;font-size:.83rem;color:var(--muted);overflow-wrap:anywhere}
+.history-row details{grid-column:2;font-size:.83rem;color:var(--muted)}
+.history-row summary{cursor:pointer;color:var(--teal)}
+.history-row ul{margin:4px 0 0;padding-inline-start:18px;overflow-wrap:anywhere;font:.8rem/1.6 "Cascadia Mono",Consolas,monospace}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:650;white-space:nowrap;line-height:1.5}
+.chip.ok{background:#dcefe9;color:#0b4f48}
+.chip.warn{background:#fbefd6;color:#6b4705}
+.chip.fail{background:#fbe3e1;color:#8a1f17}
+.chip.run{background:#dceaf7;color:#164a77}
+.chip.off{background:#edf1f0;color:var(--muted)}
+.subtle{color:var(--muted);font-size:.83rem}
+.toolbar{display:flex;gap:8px;margin:0 0 8px}
+.toolbar input,.toolbar select{min-height:36px;padding:6px 10px;font-size:.88rem}
+.toolbar input{flex:1}
+.toolbar select{width:auto}
+.folder-note{display:flex;gap:6px;align-items:center;margin:0 0 6px;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+#schedule-list{max-height:min(560px,62vh);overflow:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line)}
+.schedule-item{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto auto;align-items:center;gap:4px 10px;width:100%;min-height:0;padding:8px 6px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font-weight:400;text-align:left;cursor:pointer}
+.schedule-item:first-child{border-top:0}
+.schedule-item:hover{background:var(--soft);color:var(--ink)}
+.schedule-item[aria-current=true]{background:#d5ebe6;box-shadow:inset 3px 0 0 var(--teal)}
+.schedule-item .time{font-variant-numeric:tabular-nums;font-weight:650;color:var(--teal-dark)}
+.schedule-item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.schedule-item .name b{font-weight:700}
+.schedule-item .layout{font-size:.75rem;color:var(--muted)}
+.schedule-item .error{grid-column:2/-1;font-size:.78rem;color:#8a1f17;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty-list{padding:14px 6px;color:var(--muted);font-size:.88rem}
+.run-summary{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.run-summary strong{font-size:.95rem}
+#state-message{margin:8px 0 0;font-size:.85rem;overflow-wrap:anywhere}
+#state-message:empty{display:none}
+#state-files{margin-top:8px;font-size:.83rem;color:var(--muted)}
+#state-files summary{cursor:pointer;color:var(--teal)}
+#state-files ul{margin:4px 0 0;padding-inline-start:18px;overflow-wrap:anywhere;font:.8rem/1.6 "Cascadia Mono",Consolas,monospace}
+.form-section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.form-section h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 2px}
+.grid-3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr);gap:0 14px}
+.section-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{margin:4px 0 0;font-size:.8rem;color:var(--muted)}
+@media(max-width:620px){.grid-3{grid-template-columns:minmax(0,1fr)}.history-filters{grid-template-columns:minmax(0,1fr)}}
 .history-link{color:var(--teal);font-size:.88rem;font-weight:650}
 .history-panel .schedule-row ul{margin:6px 0 0;padding-inline-start:20px;overflow-wrap:anywhere}
 .history-panel .actions[hidden]{display:none}
@@ -45,9 +88,9 @@ h3{font-size:.94rem;margin:0 0 6px}
 p{margin:10px 0;color:var(--muted);max-width:72ch}
 .form-group{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
-label{display:grid;gap:6px;margin:10px 0;font-size:.88rem;font-weight:650;min-width:0}
+label{display:grid;gap:5px;margin:8px 0;font-size:.86rem;font-weight:650;min-width:0}
 input,select,button{font:inherit}
-input:not([type=checkbox]),select{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--control);border-radius:7px;color:var(--ink);background:white}
+input:not([type=checkbox]),select{width:100%;min-width:0;min-height:40px;padding:7px 10px;border:1px solid var(--control);border-radius:7px;color:var(--ink);background:white}
 input::placeholder{color:var(--muted)}
 input{accent-color:var(--teal);caret-color:var(--teal)}
 input[type=checkbox]{inline-size:17px;block-size:17px;margin:0;flex:none}
@@ -56,7 +99,7 @@ fieldset{border:0;padding:0;margin:13px 0 0;min-inline-size:0}
 legend{font-size:.88rem;font-weight:650;padding:0 0 4px}
 .file-choices{display:flex;flex-wrap:wrap;column-gap:15px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 14px;border:1px solid var(--teal);border-radius:7px;background:var(--teal);color:#fff;cursor:pointer;font-weight:650}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 14px;border:1px solid var(--teal);border-radius:7px;background:var(--teal);color:#fff;cursor:pointer;font-weight:650}
 button.secondary{background:white;color:var(--teal-dark);border-color:var(--control)}
 button:hover{background:var(--teal-dark);color:white}
 button.secondary:hover{background:var(--soft);color:var(--teal-dark)}
@@ -76,13 +119,17 @@ button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6
 #schedule-list strong{color:var(--ink)}
 pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font: .86rem/1.65 "Cascadia Mono",Consolas,monospace}
 small,#manual-period{font-size:.83rem;color:var(--muted)}
-[role=alert]:empty,#oracle-message:empty{display:none}
+[role=alert]:empty,#oracle-message:empty,#share-message:empty,#share-list:empty{display:none}
+#share-list{list-style:none;margin:0 0 12px;padding:0}
+#share-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+#share-list li:last-child{border-bottom:1px solid var(--line)}
+#share-list .actions{margin-top:0;flex-wrap:nowrap}
 dialog{width:min(580px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:24px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 18px 50px rgb(0 0 0 / .24)}
 dialog::backdrop{background:#0c2c2ab3}
 dialog[open]{animation:dialog-in .18s ease-out both}
 @keyframes dialog-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
-@media(max-width:900px){main.shell{grid-template-columns:minmax(0,1fr);gap:16px}aside{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){main.shell{grid-template-columns:minmax(0,1fr);gap:16px}}
 @media(max-width:620px){.shell{padding-inline:16px}.topbar .shell{padding-block:18px}main.shell{padding-block:16px}.panel,dialog{padding:16px}aside{grid-template-columns:minmax(0,1fr)}.panel-heading{align-items:flex-start;flex-wrap:wrap}.brand p{font-size:.8rem}}
 @media(max-width:390px){.grid{grid-template-columns:minmax(0,1fr)}.top-controls{gap:6px}.oracle-alias{font-size:.74rem}}
 .lookup{position:relative;min-width:0}
@@ -94,7 +141,7 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 .lookup-item:hover,.lookup-item[aria-selected=true]{background:var(--soft)}
 .lookup-code{min-width:3ch;font-variant-numeric:tabular-nums;color:var(--teal-dark)}
 .lookup-feedback{padding:9px 10px;color:var(--muted);font-size:.83rem}
-.export-progress{margin:0 0 14px}
+.export-progress{margin:10px 0 0}
 .progress-summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
 #progress-label{font-size:.87rem;color:var(--ink);overflow-wrap:anywhere}
 #progress-percent{font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--teal-dark)}
@@ -112,7 +159,7 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 </div>
 <div class="top-controls">
 <span class="oracle-alias" id="oracle-alias"></span>
-<button type="button" id="open-oracle" class="icon-button settings-button" aria-label="Configurar conexão Oracle" title="Configurar conexão Oracle" aria-haspopup="dialog" aria-controls="oracle-settings">
+<button type="button" id="open-oracle" class="icon-button settings-button" aria-label="Configurações: Oracle e pasta de rede" title="Configurações: Oracle e pasta de rede" aria-haspopup="dialog" aria-controls="oracle-settings">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.7 2.4 1.8 1 2.4-.6 2 3.4-1.7 1.8v2l1.7 1.8-2 3.4-2.4-.6-1.8 1L14 21h-4l-.7-2.4-1.8-1-2.4.6-2-3.4 1.7-1.8v-2L3.1 9.2l2-3.4 2.4.6 1.8-1L10 3z"/><circle cx="12" cy="12" r="3"/></svg>
 </button>
 </div>
@@ -139,6 +186,19 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 <button type="submit">Salvar conexão</button></div>
 <p role="status" id="oracle-message"></p>
 </form>
+<form id="share" class="form-group">
+<h3>Pasta de rede</h3>
+<p><small>O serviço não usa as credenciais salvas no Windows do usuário. Para gravar em um compartilhamento, cadastre aqui o usuário com permissão de gravação. A pasta de saída deve usar o mesmo caminho, por exemplo \\servidor\compartilhamento\envio.</small></p>
+<ul id="share-list"></ul>
+<label>Compartilhamento<input name="share" required placeholder="\\servidor\compartilhamento"></label>
+<div class="grid">
+<label>Usuário<input name="user" required autocomplete="off" placeholder="SERVIDOR\usuario"></label>
+<label>Senha<input name="password" type="password" autocomplete="new-password"></label>
+</div>
+<div class="actions"><button type="button" id="test-share" class="secondary">Testar acesso</button>
+<button type="submit">Salvar credencial</button></div>
+<p role="status" id="share-message"></p>
+</form>
 </dialog>
 
 
@@ -156,21 +216,33 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 <div id="supplier-list" class="lookup-menu" role="listbox" aria-label="Fornecedores de revenda" hidden></div>
 </div>
 </div>
+<label>Pasta de saída<input name="output" required placeholder="\\servidor\compartilhamento\envio"></label>
+<div class="grid-3">
 <label>Layout M-TRIX
 <select name="layoutVersion">
 <option value="3.1./2">Layout 11 Versão 3.1./2</option>
 <option value="3.1./3" selected>Layout 11 Versão 3.1./3</option>
 </select></label>
-<label>Pasta de saída<input name="output" required placeholder="C:\Exportacoes\MTRIX"></label>
-<div class="grid"><label>Sigla do fornecedor (opcional)<input name="acronym" maxlength="12" pattern="[A-Za-z0-9]*" placeholder="PEP"></label>
-<label>Horário diário<input name="time" type="time" required value="06:00"></label></div>
-<label class="check"><input name="enabled" type="checkbox"> Ativar execução diária</label>
-<p>O agendamento usa o estoque histórico do dia anterior e o horário local do Windows.</p>
-
-<div class="form-group"><h3>Período da exportação manual</h3><div class="grid">
-<label>Data inicial<input name="start" type="date" aria-describedby="manual-period"></label>
-<label>Data final e posição do estoque<input name="date" type="date"></label>
+<label>Sigla (opcional)<input name="acronym" maxlength="12" pattern="[A-Za-z0-9]*" placeholder="PEP"></label>
+<label>Horário diário<input name="time" type="time" required value="06:00"></label>
 </div>
+<fieldset id="file-selection">
+<legend>Arquivos</legend><div class="file-choices">
+<label class="check"><input type="checkbox" name="files" value="Stock" checked> Estoque</label>
+<label class="check"><input type="checkbox" name="files" value="Products" checked> Produtos</label>
+<label class="check"><input type="checkbox" name="files" value="Sales" checked> Vendas</label>
+<label class="check"><input type="checkbox" name="files" value="Clients" checked> Clientes</label>
+<label class="check"><input type="checkbox" name="files" value="SalesForce" checked> Força de Vendas</label></div>
+</fieldset>
+
+<div class="form-section"><h3>Agendamento diário</h3>
+<label class="check"><input name="enabled" type="checkbox"> Ativar execução diária</label>
+<p class="hint">Usa o estoque histórico do dia anterior e o horário local do Windows.</p>
+<div class="section-actions"><button id="save" class="secondary" type="submit">Salvar agendamento</button></div>
+</div>
+
+<div class="form-section"><h3>Exportação manual</h3>
+<div class="grid-3">
 <label>Atalho de arquivos
 <select name="mode">
 <option value="full">Todos os cinco arquivos</option>
@@ -179,31 +251,40 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 <option value="custom">Personalizada</option>
 </select>
 </label>
-<fieldset id="file-selection">
-<legend>Arquivos para extrair</legend><div class="file-choices">
-<label class="check"><input type="checkbox" name="files" value="Stock" checked> Estoque</label>
-<label class="check"><input type="checkbox" name="files" value="Products" checked> Produtos</label>
-<label class="check"><input type="checkbox" name="files" value="Sales" checked> Vendas</label>
-<label class="check"><input type="checkbox" name="files" value="Clients" checked> Clientes</label>
-<label class="check"><input type="checkbox" name="files" value="SalesForce" checked> Força de Vendas</label></div>
-</fieldset>
-<p id="manual-period">Se a data inicial ficar em branco, será usada a data final. No fechamento, Vendas cobre o período e Estoque usa a posição da data final.</p></div><div class="actions"><button id="save" class="secondary" type="submit">Salvar agendamento</button><button type="button" id="manual">Exportar agora</button></div>
+<label>Data inicial<input name="start" type="date" aria-describedby="manual-period"></label>
+<label>Data final e estoque<input name="date" type="date"></label>
+</div>
+<p id="manual-period" class="hint">Sem data inicial, usa a data final. No fechamento, Vendas cobre o período e Estoque usa a posição da data final.</p>
+<div class="section-actions"><button type="button" id="manual">Exportar agora</button></div>
+</div>
 <p role="alert" id="message"></p>
 </form>
-<aside><section class="panel" aria-labelledby="schedules-title"><div class="panel-heading">
-<h2 id="schedules-title">Agendamentos diários</h2>
-<button type="button" id="new-schedule" class="secondary">Novo agendamento</button>
-</div><div id="schedule-list"></div>
-</section>
-<section class="panel" aria-labelledby="execution-title">
+<aside><section class="panel" aria-labelledby="execution-title">
 <div class="panel-heading"><h2 id="execution-title">Última execução</h2><a class="history-link" href="#history-title">Ver histórico</a></div>
+<div class="run-summary"><strong id="state-title">Carregando…</strong><span id="state-at" class="subtle"></span></div>
+<p id="state-message"></p>
 <div id="export-progress" class="export-progress" hidden>
 <div class="progress-summary">
 <span id="progress-label" aria-live="polite"></span><span id="progress-percent" aria-hidden="true"></span>
 </div>
 <progress id="progress-bar" max="100" value="0" aria-label="Progresso da exportação"></progress>
 </div>
-<pre id="state">Carregando...</pre>
+<details id="state-files" hidden><summary></summary><ul></ul></details>
+</section>
+<section class="panel" aria-labelledby="schedules-title"><div class="panel-heading">
+<h2 id="schedules-title">Agendamentos <span id="schedule-count" class="subtle"></span></h2>
+<button type="button" id="new-schedule" class="secondary">Novo</button>
+</div>
+<div class="toolbar">
+<input id="schedule-filter" type="search" placeholder="Filtrar por sigla, fornecedor ou filial" aria-label="Filtrar agendamentos">
+<select id="schedule-view" aria-label="Mostrar agendamentos">
+<option value="all">Todos</option>
+<option value="fail">Com falha</option>
+<option value="off">Desativados</option>
+</select>
+</div>
+<p id="schedule-folder" class="folder-note" hidden></p>
+<div id="schedule-list"></div>
 </section>
 </aside>
 <section class="panel history-panel" aria-labelledby="history-title">
@@ -215,8 +296,8 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 <label>Buscar por<select name="byReference"><option value="false">Data da execução</option><option value="true">Período dos arquivos</option></select></label>
 <label>De<input type="date" name="from" required></label>
 <label>Até<input type="date" name="to" required></label>
-</div>
 <button type="submit">Consultar</button>
+</div>
 </form>
 <p id="history-message" role="status"></p>
 <div id="history-results"></div>
@@ -230,7 +311,44 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 const form = document.querySelector('#configuration');
 const fields = form.elements;
 const message = document.querySelector('#message');
-const state = document.querySelector('#state');
+const stateTitle = document.querySelector('#state-title');
+const stateAt = document.querySelector('#state-at');
+const stateMessage = document.querySelector('#state-message');
+const stateFiles = document.querySelector('#state-files');
+const scheduleFilter = document.querySelector('#schedule-filter');
+const scheduleView = document.querySelector('#schedule-view');
+const scheduleCount = document.querySelector('#schedule-count');
+const scheduleFolder = document.querySelector('#schedule-folder');
+let scheduleEntries = [];
+function runKind(status) {
+  if (!status || status.startsWith('Aguardando')) return null;
+  if (status.startsWith('Em execução')) return { kind: 'run', label: 'Em execução' };
+  if (status.startsWith('Exportação concluída'))
+    return status.includes('Sem dados') ? { kind: 'warn', label: 'Parcial' } : { kind: 'ok', label: 'Concluída' };
+  if (status.startsWith('Nenhum arquivo gerado')) return { kind: 'warn', label: 'Sem dados' };
+  if (status.startsWith('Execução interrompida')) return { kind: 'fail', label: 'Interrompida' };
+  return { kind: 'fail', label: 'Falhou' };
+}
+const outcomeKinds = {
+  success: { kind: 'ok', label: 'Concluída' }, partial: { kind: 'warn', label: 'Parcial' },
+  empty: { kind: 'warn', label: 'Sem dados' }, failed: { kind: 'fail', label: 'Falhou' },
+  interrupted: { kind: 'fail', label: 'Interrompida' }, running: { kind: 'run', label: 'Em execução' }
+};
+function chip(info) {
+  const element = document.createElement('span');
+  element.className = 'chip ' + (info?.kind ?? 'off');
+  element.textContent = info?.label ?? 'Sem execução';
+  return element;
+}
+function fileList(details, files) {
+  details.hidden = !files.length;
+  details.querySelector('summary').textContent = files.length === 1 ? '1 arquivo gerado' : files.length + ' arquivos gerados';
+  details.querySelector('ul').replaceChildren(...files.map(path => {
+    const item = document.createElement('li');
+    item.textContent = path;
+    return item;
+  }));
+}
 const progressContainer = document.querySelector('#export-progress');
 const progressBar = document.querySelector('#progress-bar');
 const progressLabel = document.querySelector('#progress-label');
@@ -340,33 +458,32 @@ historyForm.elements.from.value = localDate(historyToday);
 
 function renderHistory(entries) {
   historyResults.replaceChildren();
+  const source = { manual: 'Manual', scheduled: 'Agendada', legacy: 'Registro importado' };
   for (const entry of entries) {
     const row = document.createElement('article');
-    row.className = 'schedule-row';
-    const title = document.createElement('h3');
-    title.textContent = entry.state.status;
-    const details = document.createElement('p');
-    const source = { manual: 'Manual', scheduled: 'Agendada', legacy: 'Registro importado' };
+    row.className = 'history-row';
+    const info = outcomeKinds[entry.outcome] ?? runKind(entry.state.status);
+    const meta = document.createElement('span');
+    meta.className = 'meta';
     const period = entry.from && entry.to
-      ? 'Dados de ' + formatDay(entry.from) + (entry.to === entry.from ? '' : ' a ' + formatDay(entry.to))
+      ? 'dados de ' + formatDay(entry.from) + (entry.to === entry.from ? '' : ' a ' + formatDay(entry.to))
       : null;
-    details.textContent = [new Date(entry.startedAt).toLocaleString('pt-BR'), source[entry.source],
-      entry.branch && 'Filial ' + entry.branch, entry.supplier && 'Fornecedor ' + entry.supplier, period]
+    const requested = entry.requested && (entry.requested === 'All' ? 'todos os arquivos'
+      : expandFiles(entry.requested).map(file => fileLabels[file]).filter(Boolean).join(', '));
+    meta.textContent = [new Date(entry.startedAt).toLocaleString('pt-BR'), source[entry.source],
+      entry.branch && 'Filial ' + entry.branch, entry.supplier && 'Fornecedor ' + entry.supplier, period, requested]
       .filter(Boolean).join(' · ');
-    row.append(title, details);
-    if (entry.requested) {
-      const requested = document.createElement('p');
-      requested.textContent = 'Solicitados • ' + expandFiles(entry.requested).map(file => fileLabels[file]).filter(Boolean).join(', ');
-      row.append(requested);
+    row.append(chip(info), meta);
+    if (info?.kind !== 'ok') {
+      const detail = document.createElement('span');
+      detail.className = 'detail';
+      detail.textContent = entry.state.status;
+      row.append(detail);
     }
     if (entry.state.files.length) {
-      const files = document.createElement('ul');
-      files.setAttribute('aria-label', 'Arquivos gerados');
-      for (const path of entry.state.files) {
-        const file = document.createElement('li');
-        file.textContent = path;
-        files.append(file);
-      }
+      const files = document.createElement('details');
+      files.append(document.createElement('summary'), document.createElement('ul'));
+      fileList(files, entry.state.files);
       row.append(files);
     }
     historyResults.append(row);
@@ -419,40 +536,91 @@ function selectSchedule(entry) {
   fileChoices.forEach(choice => { choice.checked = selected.includes(choice.value); });
   fields.mode.value = 'custom';
   fields.start.required = false;
-  scheduleTitle.textContent = entry ? 'Editar agendamento' : 'Novo agendamento ou exportação manual';
+  scheduleTitle.textContent = entry
+    ? 'Editar agendamento' + (values.acronym ? ' · ' + values.acronym : '')
+    : 'Novo agendamento ou exportação manual';
+  scheduleList.querySelectorAll('.schedule-item').forEach(item =>
+    item.setAttribute('aria-current', String(item.dataset.id === scheduleId)));
 }
 document.querySelector('#new-schedule').addEventListener('click', () => {
   selectSchedule(null);
   fields.branch.focus();
 });
+function scheduleInfo(entry) {
+  return entry.settings.enabled ? runKind(entry.lastRun?.status) : { kind: 'off', label: 'Desativado' };
+}
 function renderSchedules(entries) {
-  const signature = JSON.stringify(entries);
+  const signature = JSON.stringify(entries) + '|' + scheduleFilter.value + '|' + scheduleView.value;
   if (signature === scheduleListState) return;
   scheduleListState = signature;
+  scheduleEntries = entries;
+  const active = entries.filter(entry => entry.settings.enabled).length;
+  const failing = entries.filter(entry => scheduleInfo(entry)?.kind === 'fail').length;
+  scheduleCount.textContent = entries.length
+    ? entries.length + ' · ' + active + (active === 1 ? ' ativo' : ' ativos') + (failing ? ' · ' + failing + ' com falha' : '')
+    : '';
+  const folders = [...new Set(entries.map(entry => entry.settings.output))];
+  scheduleFolder.hidden = folders.length !== 1;
+  scheduleFolder.textContent = folders.length === 1 ? 'Todos gravam em ' + folders[0] : '';
+  const allFiles = files => expandFiles(files).length === presets.full.length;
+  const query = scheduleFilter.value.trim().toLowerCase();
+  const shown = entries.filter(entry => {
+    const info = scheduleInfo(entry);
+    if (scheduleView.value === 'fail' && info?.kind !== 'fail') return false;
+    if (scheduleView.value === 'off' && entry.settings.enabled) return false;
+    const { acronym, supplier, branch } = entry.settings;
+    return !query || [acronym, 'forn. ' + supplier, 'filial ' + branch, String(supplier)]
+      .some(text => String(text ?? '').toLowerCase().includes(query));
+  }).sort((a, b) => a.settings.time.localeCompare(b.settings.time));
   scheduleList.replaceChildren();
-  if (!entries.length) {
-    scheduleList.textContent = 'Nenhum agendamento cadastrado.';
+  if (!shown.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-list';
+    empty.textContent = entries.length ? 'Nenhum agendamento corresponde ao filtro.' : 'Cadastre o primeiro agendamento no formulário.';
+    scheduleList.append(empty);
     return;
   }
-  for (const entry of entries) {
-    const row = document.createElement('div');
-    row.className = 'schedule-row';
-    const title = document.createElement('strong');
+  for (const entry of shown) {
     const { settings, lastRun } = entry;
-    title.textContent = [settings.acronym, 'Filial ' + settings.branch, 'Fornecedor ' + settings.supplier].filter(Boolean).join(' · ');
-    const details = document.createElement('p');
-    details.textContent = [settings.time, "Layout 11 " + (settings.layoutVersion || "3.1./3"), settings.enabled ? 'Ativo' : 'Desativado',
-      expandFiles(entry.files).map(value => fileLabels[value]).filter(Boolean).join(', '), settings.output,
-      lastRun?.status].filter(Boolean).join(' · ');
-    const edit = document.createElement('button');
-    edit.type = 'button';
-    edit.className = 'secondary';
-    edit.textContent = 'Editar';
-    edit.addEventListener('click', () => { selectSchedule(entry); fields.branch.focus(); });
-    row.append(title, details, edit);
+    const info = scheduleInfo(entry);
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'schedule-item';
+    row.dataset.id = entry.id;
+    row.setAttribute('aria-current', String(entry.id === scheduleId));
+    const time = document.createElement('span');
+    time.className = 'time';
+    time.textContent = settings.time;
+    const name = document.createElement('span');
+    name.className = 'name';
+    const acronym = document.createElement('b');
+    acronym.textContent = settings.acronym || '—';
+    const extra = [' · Forn. ' + settings.supplier, 'Filial ' + settings.branch,
+      allFiles(entry.files) ? null : expandFiles(entry.files).map(value => fileLabels[value]).filter(Boolean).join(', '),
+      folders.length === 1 ? null : settings.output].filter(Boolean).join(' · ');
+    name.append(acronym, extra);
+    const layout = document.createElement('span');
+    layout.className = 'layout';
+    layout.textContent = settings.layoutVersion === '3.1./2' ? 'L2' : 'L3';
+    layout.title = 'Layout 11 versão ' + (settings.layoutVersion || '3.1./3');
+    const status = chip(info);
+    row.title = [lastRun?.status, lastRun?.at && new Date(lastRun.at).toLocaleString('pt-BR')].filter(Boolean).join('\n')
+      || 'Ainda não executado';
+    row.append(time, name, layout, status);
+    if (info?.kind === 'fail' && lastRun?.status) {
+      const error = document.createElement('span');
+      error.className = 'error';
+      error.textContent = lastRun.status;
+      row.append(error);
+    }
+    row.setAttribute('aria-label', [settings.time, settings.acronym, 'fornecedor ' + settings.supplier,
+      'filial ' + settings.branch, status.textContent, 'editar'].filter(Boolean).join(', '));
+    row.addEventListener('click', () => { selectSchedule(entry); form.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
     scheduleList.append(row);
   }
 }
+scheduleFilter.addEventListener('input', () => renderSchedules(scheduleEntries));
+scheduleView.addEventListener('change', () => renderSchedules(scheduleEntries));
 async function refresh(loadSettings = false) {
   try {
     const { schedules, supplierLayouts: layouts, status, progress, busy } = await (await fetch('/api/status')).json();
@@ -470,12 +638,27 @@ async function refresh(loadSettings = false) {
       progressBar.setAttribute('aria-valuetext', progress.percent + '% · ' + label);
       progressPercent.textContent = progress.percent + '%';
     }
-    state.textContent = [status.status, status.at && new Date(status.at).toLocaleString('pt-BR'), ...status.files]
-      .filter(Boolean).join('\n');
+    const info = runKind(status.status);
+    const titles = { ok: 'Exportação concluída', run: 'Exportação em andamento', warn: status.status.split('.')[0],
+      fail: info?.label === 'Interrompida' ? 'Exportação interrompida' : 'Falha na exportação' };
+    const title = info ? titles[info.kind] : status.status;
+    if (stateTitle.dataset.value !== info?.kind + title) {
+      stateTitle.dataset.value = info?.kind + title;
+      stateTitle.replaceChildren(...(info ? [chip(info), ' '] : []), title);
+    }
+    progressContainer.hidden = !progress || (!busy && info?.kind !== 'fail');
+    stateAt.textContent = status.at ? new Date(status.at).toLocaleString('pt-BR') : '';
+    const detail = info?.kind === 'fail' || info?.kind === 'warn' ? status.status : '';
+    if (stateMessage.textContent !== detail) stateMessage.textContent = detail;
+    if (stateFiles.dataset.files !== JSON.stringify(status.files)) {
+      stateFiles.dataset.files = JSON.stringify(status.files);
+      fileList(stateFiles, status.files);
+    }
     return busy;
   } catch {
     progressContainer.hidden = true;
-    state.textContent = 'Painel sem conexão com o serviço.';
+    stateTitle.textContent = 'Painel sem conexão com o serviço.';
+    stateAt.textContent = stateMessage.textContent = '';
   }
 }
 form.addEventListener('submit', async event => {
@@ -675,6 +858,73 @@ async function oracleAction(test) {
 testButton.addEventListener('click', () => oracleAction(true));
 oracleForm.addEventListener('submit', event => { event.preventDefault(); oracleAction(false); });
 loadOracle().catch(error => { oracleMessage.textContent = error.message; });
+const shareForm = document.querySelector('#share');
+const shareFields = shareForm.elements;
+const shareMessage = document.querySelector('#share-message');
+const shareTest = document.querySelector('#test-share');
+function shareInput() {
+  return { share: shareFields.share.value.trim(), user: shareFields.user.value.trim(), password: shareFields.password.value };
+}
+function renderShares(list) {
+  document.querySelector('#share-list').replaceChildren(...list.map(item => {
+    const row = document.createElement('li');
+    const text = document.createElement('span');
+    text.textContent = item.share + ' · ' + item.user;
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'secondary';
+    edit.textContent = 'Editar';
+    edit.addEventListener('click', () => {
+      shareFields.share.value = item.share;
+      shareFields.user.value = item.user;
+      shareFields.password.value = '';
+      shareFields.password.placeholder = 'Senha salva nesta conta Windows';
+      shareMessage.textContent = '';
+    });
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'secondary';
+    remove.textContent = 'Remover';
+    remove.addEventListener('click', async () => {
+      if (!confirm('Remover a credencial de ' + item.share + '?')) return;
+      try {
+        renderShares(await (await send('/api/network-shares/remove', { share: item.share })).json());
+        shareMessage.textContent = 'Credencial removida.';
+      } catch (error) { shareMessage.textContent = error.message; }
+    });
+    const buttons = document.createElement('span');
+    buttons.className = 'actions';
+    buttons.append(edit, remove);
+    row.append(text, buttons);
+    return row;
+  }));
+}
+async function loadShares() {
+  const result = await fetch('/api/network-shares');
+  if (!result.ok) throw new Error('Não foi possível ler as pastas de rede.');
+  renderShares(await result.json());
+}
+async function shareAction(test) {
+  if (!shareForm.reportValidity()) return;
+  shareTest.disabled = true;
+  shareMessage.textContent = test ? 'Testando acesso...' : 'Salvando credencial...';
+  try {
+    const result = await send(test ? '/api/network-shares/test' : '/api/network-shares', shareInput());
+    if (test) shareMessage.textContent = 'Acesso confirmado a ' + shareInput().share + '.';
+    else {
+      renderShares(await result.json());
+      shareFields.password.value = '';
+      shareFields.password.placeholder = 'Senha salva nesta conta Windows';
+      shareMessage.textContent = 'Credencial salva.';
+    }
+  } catch (error) { shareMessage.textContent = error.message; }
+  finally { shareTest.disabled = false; }
+}
+shareTest.addEventListener('click', () => shareAction(true));
+shareForm.addEventListener('submit', event => { event.preventDefault(); shareAction(false); });
+shareFields.share.addEventListener('input', () => { shareFields.password.placeholder = ''; });
+openOracle.addEventListener('click', () => loadShares().catch(error => { shareMessage.textContent = error.message; }));
+oracleDialog.addEventListener('close', () => { shareFields.password.value = ''; shareMessage.textContent = ''; });
 async function pollStatus(loadSettings = false) {
   const busy = await refresh(loadSettings);
   setTimeout(pollStatus, busy ? 450 : 1500);

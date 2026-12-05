@@ -14,6 +14,33 @@ record Settings(string Branch, int Supplier, string Time, string Output, bool En
         && !string.IsNullOrWhiteSpace(Output) && Path.IsPathFullyQualified(Output);
 }
 
+sealed class ExportOutputException(string message, Exception inner) : IOException(message, inner)
+{
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public static ExportOutputException For(string folder, Exception error, string? shareUser = null)
+    {
+        if (shareUser is not null)
+            return new($"Não foi possível gravar na pasta de saída {folder}: {error.Message} A conexão ao compartilhamento"
+                + $" foi feita com o usuário {shareUser}; verifique se ele tem permissão de gravação nessa pasta.", error);
+        using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
+        var account = identity.Name;
+        var localService = identity.User?.IsWellKnown(System.Security.Principal.WellKnownSidType.LocalServiceSid) == true;
+        var root = Path.GetPathRoot(folder) ?? "";
+        var network = folder.StartsWith(@"\\", StringComparison.Ordinal)
+            || (root.Length > 0 && Directory.Exists(root) && new DriveInfo(root).DriveType == DriveType.Network);
+        var hint = root.Length == 3 && char.IsAsciiLetter(root[0]) && !Directory.Exists(root)
+            ? $" A unidade {root[..2]} não existe para a conta {account}: unidades de rede mapeadas valem só para a"
+              + @" sessão do usuário que as mapeou. Informe o caminho de rede (\\servidor\compartilhamento\pasta)"
+              + " e garanta que a conta do serviço tenha permissão de gravação nele."
+            : network && localService
+                ? $" A conta {account} acessa a rede sem credenciais e não consegue gravar em compartilhamentos."
+                  + " Cadastre a credencial do compartilhamento no painel (engrenagem, Pasta de rede)"
+                  + " ou use uma pasta local."
+                : $" Verifique se a conta {account} tem permissão de gravação na pasta.";
+        return new($"Não foi possível gravar na pasta de saída {folder}: {error.Message}{hint}", error);
+    }
+}
+
 sealed record ExportResult(string[] Files, string[] WithoutData)
 {
     public string Status
@@ -29,7 +56,7 @@ sealed record ExportResult(string[] Files, string[] WithoutData)
 [System.Runtime.Versioning.SupportedOSPlatform("windows")]
 static class OracleExport
 {
-    public static async Task<ExportResult> RunComparison(OracleSettings oracleSettings, Settings settings, DateTime start, DateTime date, ExportFiles files, CancellationToken stop, Action<ExportProgress>? report = null)
+    public static async Task<ExportResult> RunComparison(OracleSettings oracleSettings, Settings settings, NetworkShares shares, DateTime start, DateTime date, ExportFiles files, CancellationToken stop, Action<ExportProgress>? report = null)
     {
         var total = ExportProgress.Start(files).Total;
         var index = 0;
@@ -90,7 +117,13 @@ static class OracleExport
         if (outputs.Count == 0)
             return new([], withoutData.ToArray());
 
-        Directory.CreateDirectory(settings.Output);
+        report?.Invoke(new("Gravando arquivos", settings.Output, 0, outputs.Count, 70));
+        var shareUser = shares.ConnectFor(settings.Output);
+        try { Directory.CreateDirectory(settings.Output); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            throw ExportOutputException.For(settings.Output, error, shareUser);
+        }
         var staged = new List<(string Temp, string Final)>();
         var moved = new List<string>();
         try
@@ -111,9 +144,11 @@ static class OracleExport
             }
             return new(moved.ToArray(), withoutData.ToArray());
         }
-        catch
+        catch (Exception error)
         {
             foreach (var file in moved) File.Delete(file);
+            if (error is IOException or UnauthorizedAccessException)
+                throw ExportOutputException.For(settings.Output, error, shareUser);
             throw;
         }
         finally
