@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exportações WinThor</title>
+<style>
+:root{
+  color-scheme:light;
+  font:15px/1.5 "Segoe UI",system-ui,sans-serif;
+  --paper:#f2f6f5;
+  --surface:#fff;
+  --ink:#132b2c;
+  --muted:#486265;
+  --line:#cedddb;
+  --control:#8ca9a6;
+  --teal:#005f59;
+  --teal-dark:#063b38;
+  --soft:#e6f1ef;
+  --focus:#087e75;
+  background:var(--paper);
+  color:var(--ink);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+::selection{background:#bfe5de;color:var(--teal-dark)}
+.shell{max-width:1360px;margin:0 auto;padding:0 32px}
+.topbar{background:var(--teal-dark);color:white}
+.topbar .shell{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:24px}
+.brand h1{font-size:clamp(1.5rem,3vw,2.125rem);letter-spacing:-.025em;margin:0;line-height:1.15}
+.brand p{margin:5px 0 0;color:#c4e2de;font-size:.9rem}
+.top-controls{display:flex;align-items:center;gap:10px;min-width:0}
+.oracle-alias{font-size:.82rem;font-weight:650;color:#e0f4f0;overflow-wrap:anywhere;text-align:right}
+main.shell{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);align-items:start;gap:24px;padding-block:32px}
+.panel{padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:14px;min-width:0}
+.history-panel{grid-column:1/-1}
+.history-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 16px}
+.history-link{color:var(--teal);font-size:.88rem;font-weight:650}
+.history-panel .schedule-row ul{margin:6px 0 0;padding-inline-start:20px;overflow-wrap:anywhere}
+.history-panel .actions[hidden]{display:none}
+@media(max-width:900px){.history-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.history-filters{grid-template-columns:minmax(0,1fr)}}
+aside{min-width:0;display:grid;gap:16px}
+h2{font-size:1.2rem;letter-spacing:-.015em;line-height:1.2;margin:0 0 14px;font-weight:700}
+h3{font-size:.94rem;margin:0 0 6px}
+p{margin:10px 0;color:var(--muted);max-width:72ch}
+.form-group{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+label{display:grid;gap:6px;margin:10px 0;font-size:.88rem;font-weight:650;min-width:0}
+input,select,button{font:inherit}
+input:not([type=checkbox]),select{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--control);border-radius:7px;color:var(--ink);background:white}
+input::placeholder{color:var(--muted)}
+input{accent-color:var(--teal);caret-color:var(--teal)}
+input[type=checkbox]{inline-size:17px;block-size:17px;margin:0;flex:none}
+.check{display:flex;align-items:center;gap:8px;min-height:30px;margin:3px 0;font-weight:550}
+fieldset{border:0;padding:0;margin:13px 0 0;min-inline-size:0}
+legend{font-size:.88rem;font-weight:650;padding:0 0 4px}
+.file-choices{display:flex;flex-wrap:wrap;column-gap:15px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 14px;border:1px solid var(--teal);border-radius:7px;background:var(--teal);color:#fff;cursor:pointer;font-weight:650}
+button.secondary{background:white;color:var(--teal-dark);border-color:var(--control)}
+button:hover{background:var(--teal-dark);color:white}
+button.secondary:hover{background:var(--soft);color:var(--teal-dark)}
+button:disabled{cursor:default;opacity:.55}
+button.icon-button{flex:none;width:42px;padding:0}
+button.settings-button{background:#14534f;border-color:#54817b;color:white}
+button.settings-button:hover{background:#226760}
+button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.settings-button:focus-visible{outline-color:#b9e8de}
+.panel-heading,.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.panel-heading h2,.dialog-heading h2{margin:0}
+.schedule-row{border-top:1px solid var(--line);padding:14px 0}
+.schedule-row:last-child{padding-bottom:0}
+.schedule-row p{margin:4px 0 8px;overflow-wrap:anywhere}
+#schedule-list{color:var(--muted)}
+#schedule-list strong{color:var(--ink)}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font: .86rem/1.65 "Cascadia Mono",Consolas,monospace}
+small,#manual-period{font-size:.83rem;color:var(--muted)}
+[role=alert]:empty,#oracle-message:empty{display:none}
+dialog{width:min(580px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:24px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 18px 50px rgb(0 0 0 / .24)}
+dialog::backdrop{background:#0c2c2ab3}
+dialog[open]{animation:dialog-in .18s ease-out both}
+@keyframes dialog-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+@media(max-width:900px){main.shell{grid-template-columns:minmax(0,1fr);gap:16px}aside{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.shell{padding-inline:16px}.topbar .shell{padding-block:18px}main.shell{padding-block:16px}.panel,dialog{padding:16px}aside{grid-template-columns:minmax(0,1fr)}.panel-heading{align-items:flex-start;flex-wrap:wrap}.brand p{font-size:.8rem}}
+@media(max-width:390px){.grid{grid-template-columns:minmax(0,1fr)}.top-controls{gap:6px}.oracle-alias{font-size:.74rem}}
+.lookup{position:relative;min-width:0}
+.lookup label{margin-bottom:0}
+.lookup-name{display:block;margin-top:4px;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
+.lookup-name:empty{display:none}
+.lookup-menu{position:absolute;z-index:2;inset-inline:0;top:100%;margin-top:4px;max-height:256px;overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--control);border-radius:7px}
+.lookup-item{display:flex;align-items:baseline;gap:10px;padding:9px 10px;cursor:pointer;font-size:.86rem;overflow-wrap:anywhere}
+.lookup-item:hover,.lookup-item[aria-selected=true]{background:var(--soft)}
+.lookup-code{min-width:3ch;font-variant-numeric:tabular-nums;color:var(--teal-dark)}
+.lookup-feedback{padding:9px 10px;color:var(--muted);font-size:.83rem}
+.export-progress{margin:0 0 14px}
+.progress-summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
+#progress-label{font-size:.87rem;color:var(--ink);overflow-wrap:anywhere}
+#progress-percent{font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--teal-dark)}
+#progress-bar{display:block;appearance:none;width:100%;height:9px;border:0;border-radius:20px;overflow:hidden;background:var(--soft)}
+#progress-bar::-webkit-progress-bar{background:var(--soft)}
+#progress-bar::-webkit-progress-value{background:var(--teal)}
+#progress-bar::-moz-progress-bar{background:var(--teal)}
+</style>
+<body>
+<header class="topbar">
+<div class="shell">
+<div class="brand">
+<h1>Exportações WinThor</h1>
+<p>Exportação manual e agendamento</p>
+</div>
+<div class="top-controls">
+<span class="oracle-alias" id="oracle-alias"></span>
+<button type="button" id="open-oracle" class="icon-button settings-button" aria-label="Configurar conexão Oracle" title="Configurar conexão Oracle" aria-haspopup="dialog" aria-controls="oracle-settings">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.7 2.4 1.8 1 2.4-.6 2 3.4-1.7 1.8v2l1.7 1.8-2 3.4-2.4-.6-1.8 1L14 21h-4l-.7-2.4-1.8-1-2.4.6-2-3.4 1.7-1.8v-2L3.1 9.2l2-3.4 2.4.6 1.8-1L10 3z"/><circle cx="12" cy="12" r="3"/></svg>
+</button>
+</div>
+</div>
+</header>
+<dialog id="oracle-settings" aria-labelledby="oracle-title">
+<form id="oracle">
+<div class="dialog-heading">
+<h2 id="oracle-title">Conexão Oracle</h2>
+<button type="button" id="close-oracle" class="secondary icon-button" aria-label="Fechar configuração Oracle">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+</button>
+</div>
+<p id="oracle-driver">ODP.NET Core · Oracle Database 19c ou superior</p>
+<label>Pasta do tnsnames.ora (para alias TNS)<input name="tnsDirectory" list="tns-directories" placeholder="C:\oracle\network\admin"></label>
+<datalist id="tns-directories"></datalist>
+<label>Alias TNS ou descritor Oracle<input name="alias" list="tns-aliases" required></label>
+<datalist id="tns-aliases"></datalist>
+<div class="grid">
+<label>Usuário Oracle<input name="user" autocomplete="username" required></label>
+<label>Senha Oracle<input name="password" type="password" autocomplete="current-password"></label>
+</div>
+<div class="actions"><button type="button" id="test-oracle" class="secondary">Testar conexão</button>
+<button type="submit">Salvar conexão</button></div>
+<p role="status" id="oracle-message"></p>
+</form>
+</dialog>
+
+
+<main class="shell"><form id="configuration" class="panel">
+<h2 id="schedule-title">Novo agendamento ou exportação manual</h2>
+<div class="grid">
+<div class="lookup" data-source="branches">
+<label>Filial<input name="branch" required inputmode="search" pattern="[0-9]{1,10}" autocomplete="off" placeholder="Código ou fantasia" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="branch-list"></label>
+<span id="branch-name" class="lookup-name" aria-live="polite"></span>
+<div id="branch-list" class="lookup-menu" role="listbox" aria-label="Filiais" hidden></div>
+</div>
+<div class="lookup" data-source="suppliers">
+<label>Fornecedor<input name="supplier" type="text" required inputmode="search" pattern="[0-9]{1,10}" autocomplete="off" placeholder="Código ou nome" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="supplier-list"></label>
+<span id="supplier-name" class="lookup-name" aria-live="polite"></span>
+<div id="supplier-list" class="lookup-menu" role="listbox" aria-label="Fornecedores de revenda" hidden></div>
+</div>
+</div>
+<label>Layout M-TRIX
+<select name="layoutVersion">
+<option value="3.1./2">Layout 11 Versão 3.1./2</option>
+<option value="3.1./3" selected>Layout 11 Versão 3.1./3</option>
+</select></label>
+<label>Pasta de saída<input name="output" required placeholder="C:\Exportacoes\MTRIX"></label>
+<div class="grid"><label>Sigla do fornecedor (opcional)<input name="acronym" maxlength="12" pattern="[A-Za-z0-9]*" placeholder="PEP"></label>
+<label>Horário diário<input name="time" type="time" required value="06:00"></label></div>
+<label class="check"><input name="enabled" type="checkbox"> Ativar execução diária</label>
+<p>O agendamento usa o estoque histórico do dia anterior e o horário local do Windows.</p>
+
+<div class="form-group"><h3>Período da exportação manual</h3><div class="grid">
+<label>Data inicial<input name="start" type="date" aria-describedby="manual-period"></label>
+<label>Data final e posição do estoque<input name="date" type="date"></label>
+</div>
+<label>Atalho de arquivos
+<select name="mode">
+<option value="full">Todos os cinco arquivos</option>
+<option value="closing">Fechamento — Estoque e Vendas</option>
+<option value="catalog">Estoque e Produtos</option>
+<option value="custom">Personalizada</option>
+</select>
+</label>
+<fieldset id="file-selection">
+<legend>Arquivos para extrair</legend><div class="file-choices">
+<label class="check"><input type="checkbox" name="files" value="Stock" checked> Estoque</label>
+<label class="check"><input type="checkbox" name="files" value="Products" checked> Produtos</label>
+<label class="check"><input type="checkbox" name="files" value="Sales" checked> Vendas</label>
+<label class="check"><input type="checkbox" name="files" value="Clients" checked> Clientes</label>
+<label class="check"><input type="checkbox" name="files" value="SalesForce" checked> Força de Vendas</label></div>
+</fieldset>
+<p id="manual-period">Se a data inicial ficar em branco, será usada a data final. No fechamento, Vendas cobre o período e Estoque usa a posição da data final.</p></div><div class="actions"><button id="save" class="secondary" type="submit">Salvar agendamento</button><button type="button" id="manual">Exportar agora</button></div>
+<p role="alert" id="message"></p>
+</form>
+<aside><section class="panel" aria-labelledby="schedules-title"><div class="panel-heading">
+<h2 id="schedules-title">Agendamentos diários</h2>
+<button type="button" id="new-schedule" class="secondary">Novo agendamento</button>
+</div><div id="schedule-list"></div>
+</section>
+<section class="panel" aria-labelledby="execution-title">
+<div class="panel-heading"><h2 id="execution-title">Última execução</h2><a class="history-link" href="#history-title">Ver histórico</a></div>
+<div id="export-progress" class="export-progress" hidden>
+<div class="progress-summary">
+<span id="progress-label" aria-live="polite"></span><span id="progress-percent" aria-hidden="true"></span>
+</div>
+<progress id="progress-bar" max="100" value="0" aria-label="Progresso da exportação"></progress>
+</div>
+<pre id="state">Carregando...</pre>
+</section>
+</aside>
+<section class="panel history-panel" aria-labelledby="history-title">
+<h2 id="history-title">Histórico de gerações</h2>
+<form id="history-form">
+<div class="history-filters">
+<label>Filial<input name="branch" inputmode="numeric" pattern="[0-9]{1,10}" placeholder="Todas"></label>
+<label>Fornecedor<input name="supplier" type="number" min="1" max="2147483647" placeholder="Todos"></label>
+<label>Buscar por<select name="byReference"><option value="false">Data da execução</option><option value="true">Período dos arquivos</option></select></label>
+<label>De<input type="date" name="from" required></label>
+<label>Até<input type="date" name="to" required></label>
+</div>
+<button type="submit">Consultar</button>
+</form>
+<p id="history-message" role="status"></p>
+<div id="history-results"></div>
+<div id="history-pages" class="actions" hidden>
+<button type="button" id="history-previous" class="secondary">Anterior</button>
+<button type="button" id="history-next" class="secondary">Próxima</button>
+</div>
+</section>
+</main>
+<script>
+const form = document.querySelector('#configuration');
+const fields = form.elements;
+const message = document.querySelector('#message');
+const state = document.querySelector('#state');
+const progressContainer = document.querySelector('#export-progress');
+const progressBar = document.querySelector('#progress-bar');
+const progressLabel = document.querySelector('#progress-label');
+const progressPercent = document.querySelector('#progress-percent');
+const manual = document.querySelector('#manual');
+const scheduleList = document.querySelector('#schedule-list');
+const scheduleTitle = document.querySelector('#schedule-title');
+const saveButton = document.querySelector('#save');
+let scheduleId = null;
+const defaultLayout = fields.layoutVersion.value;
+let supplierLayouts = {};
+let selectedSupplier = 0;
+let supplierLayoutWrite = Promise.resolve();
+let scheduleListState = '';
+let startEdited = false;
+let endEdited = false;
+let defaultDate = '';
+function applyDefaultDate(date) {
+  defaultDate = date;
+  fields.start.max = fields.date.max = date;
+  if (!endEdited) fields.date.value = date;
+  if (!startEdited) fields.start.value = fields.date.value;
+}
+const today = new Date();
+applyDefaultDate([today.getFullYear(), today.getMonth() + 1, today.getDate()]
+  .map(value => String(value).padStart(2, '0')).join('-'));
+fetch('/api/oracle/today').then(async result => {
+  if (result.ok) applyDefaultDate((await result.json()).date);
+}).catch(() => {});
+fields.start.addEventListener('input', () => { startEdited = true; });
+fields.date.addEventListener('input', () => {
+  endEdited = true;
+  if (!startEdited) fields.start.value = fields.date.value || defaultDate;
+});
+const fileChoices = [...form.querySelectorAll('input[name="files"]')];
+const presets = {
+  full: ['Stock', 'Products', 'Sales', 'Clients', 'SalesForce'],
+  closing: ['Stock', 'Sales'],
+  catalog: ['Stock', 'Products']
+};
+fields.mode.addEventListener("change", () => {
+  const preset = presets[fields.mode.value];
+  if (preset) fileChoices.forEach(choice => { choice.checked = preset.includes(choice.value); });
+  fields.start.required = fields.mode.value === "closing";
+});
+fileChoices.forEach(choice => choice.addEventListener("change", () => {
+  fields.mode.value = "custom";
+  fields.start.required = false;
+}));
+function settings() {
+  return { branch: fields.branch.value, supplier: Number(fields.supplier.value), output: fields.output.value.trim(), acronym: fields.acronym.value.trim(),
+    time: fields.time.value, enabled: fields.enabled.checked, layoutVersion: fields.layoutVersion.value };
+}
+async function send(path, data) {
+  const result = await fetch(path, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+  if (!result.ok) throw new Error((await result.text()).replace(/^"|"$/g, ''));
+  return result;
+}
+function supplierCode() {
+  const code = fields.supplier.value;
+  return /^\d{1,10}$/.test(code) && Number(code) <= 2147483647 ? Number(code) : 0;
+}
+function applySupplierLayout() {
+  const supplier = supplierCode();
+  if (supplier === selectedSupplier) return;
+  selectedSupplier = supplier;
+  fields.layoutVersion.value = supplierLayouts[supplier] ?? defaultLayout;
+}
+fields.supplier.addEventListener('input', applySupplierLayout);
+fields.layoutVersion.addEventListener('change', () => {
+  const supplier = supplierCode();
+  const layoutVersion = fields.layoutVersion.value;
+  if (!supplier) return;
+  supplierLayoutWrite = supplierLayoutWrite.then(async () => {
+    try {
+      await send('/api/supplier-layouts', { supplier, layoutVersion });
+      supplierLayouts[supplier] = layoutVersion;
+    } catch {
+      message.textContent = 'Não foi possível guardar o layout do fornecedor.';
+    }
+  });
+});
+const fileLabels = { Stock: 'Estoque', Products: 'Produtos', Sales: 'Vendas', Clients: 'Clientes', SalesForce: 'Força de Vendas' };
+function selectedFiles() {
+  return fileChoices.filter(choice => choice.checked).map(choice => choice.value);
+}
+function expandFiles(value) {
+  if (value === 'All') return presets.full;
+  return presets[String(value).toLowerCase()] ?? String(value).split(',').map(file => file.trim());
+}
+const historyForm = document.querySelector('#history-form');
+const historyMessage = document.querySelector('#history-message');
+const historyResults = document.querySelector('#history-results');
+const historyPages = document.querySelector('#history-pages');
+const historyPrevious = document.querySelector('#history-previous');
+const historyNext = document.querySelector('#history-next');
+const historySubmit = historyForm.querySelector('button[type=submit]');
+let historyQuery = new URLSearchParams();
+let historyPage = 1;
+const localDate = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'),
+  String(date.getDate()).padStart(2, '0')].join('-');
+const formatDay = value => value.split('-').reverse().join('/');
+const historyToday = new Date();
+historyForm.elements.to.value = localDate(historyToday);
+historyToday.setDate(historyToday.getDate() - 6);
+historyForm.elements.from.value = localDate(historyToday);
+
+function renderHistory(entries) {
+  historyResults.replaceChildren();
+  for (const entry of entries) {
+    const row = document.createElement('article');
+    row.className = 'schedule-row';
+    const title = document.createElement('h3');
+    title.textContent = entry.state.status;
+    const details = document.createElement('p');
+    const source = { manual: 'Manual', scheduled: 'Agendada', legacy: 'Registro importado' };
+    const period = entry.from && entry.to
+      ? 'Dados de ' + formatDay(entry.from) + (entry.to === entry.from ? '' : ' a ' + formatDay(entry.to))
+      : null;
+    details.textContent = [new Date(entry.startedAt).toLocaleString('pt-BR'), source[entry.source],
+      entry.branch && 'Filial ' + entry.branch, entry.supplier && 'Fornecedor ' + entry.supplier, period]
+      .filter(Boolean).join(' · ');
+    row.append(title, details);
+    if (entry.requested) {
+      const requested = document.createElement('p');
+      requested.textContent = 'Solicitados • ' + expandFiles(entry.requested).map(file => fileLabels[file]).filter(Boolean).join(', ');
+      row.append(requested);
+    }
+    if (entry.state.files.length) {
+      const files = document.createElement('ul');
+      files.setAttribute('aria-label', 'Arquivos gerados');
+      for (const path of entry.state.files) {
+        const file = document.createElement('li');
+        file.textContent = path;
+        files.append(file);
+      }
+      row.append(files);
+    }
+    historyResults.append(row);
+  }
+}
+
+async function loadHistory(page) {
+  historySubmit.disabled = historyPrevious.disabled = historyNext.disabled = true;
+  historyMessage.textContent = 'Consultando histórico…';
+  historyResults.replaceChildren();
+  historyPages.hidden = true;
+  try {
+    historyQuery.set('page', page);
+    const response = await fetch('/api/history?' + historyQuery);
+    if (!response.ok) throw new Error(response.status === 400
+      ? 'Confira os filtros e o intervalo informado.' : 'Não foi possível consultar o histórico.');
+    const { entries, hasMore } = await response.json();
+    historyPage = page;
+    renderHistory(entries);
+    historyMessage.textContent = entries.length ? 'Página ' + page : 'Nenhuma execução encontrada no período.';
+    historyPages.hidden = page === 1 && !hasMore;
+    historyPrevious.disabled = page === 1;
+    historyNext.disabled = !hasMore;
+  } catch (error) {
+    historyMessage.textContent = error.message;
+  } finally {
+    historySubmit.disabled = false;
+  }
+}
+
+historyForm.addEventListener('submit', event => {
+  event.preventDefault();
+  historyQuery = new URLSearchParams([...new FormData(historyForm)].filter(([, value]) => value));
+  loadHistory(1);
+});
+historyPrevious.addEventListener('click', () => loadHistory(historyPage - 1));
+historyNext.addEventListener('click', () => loadHistory(historyPage + 1));
+historyForm.requestSubmit();
+
+function selectSchedule(entry) {
+  scheduleId = entry?.id ?? null;
+  const values = entry?.settings ?? { branch: '', supplier: '', output: '', time: '06:00', acronym: '', enabled: false };
+  for (const name of ['branch','supplier','output','time','acronym']) fields[name].value = values[name] || '';
+  fields.enabled.checked = values.enabled;
+  selectedSupplier = supplierCode();
+  fields.layoutVersion.value = values.layoutVersion || defaultLayout;
+  document.querySelector('#branch-name').textContent = '';
+  document.querySelector('#supplier-name').textContent = '';
+  const selected = expandFiles(entry?.files ?? 'All');
+  fileChoices.forEach(choice => { choice.checked = selected.includes(choice.value); });
+  fields.mode.value = 'custom';
+  fields.start.required = false;
+  scheduleTitle.textContent = entry ? 'Editar agendamento' : 'Novo agendamento ou exportação manual';
+}
+document.querySelector('#new-schedule').addEventListener('click', () => {
+  selectSchedule(null);
+  fields.branch.focus();
+});
+function renderSchedules(entries) {
+  const signature = JSON.stringify(entries);
+  if (signature === scheduleListState) return;
+  scheduleListState = signature;
+  scheduleList.replaceChildren();
+  if (!entries.length) {
+    scheduleList.textContent = 'Nenhum agendamento cadastrado.';
+    return;
+  }
+  for (const entry of entries) {
+    const row = document.createElement('div');
+    row.className = 'schedule-row';
+    const title = document.createElement('strong');
+    const { settings, lastRun } = entry;
+    title.textContent = [settings.acronym, 'Filial ' + settings.branch, 'Fornecedor ' + settings.supplier].filter(Boolean).join(' · ');
+    const details = document.createElement('p');
+    details.textContent = [settings.time, "Layout 11 " + (settings.layoutVersion || "3.1./3"), settings.enabled ? 'Ativo' : 'Desativado',
+      expandFiles(entry.files).map(value => fileLabels[value]).filter(Boolean).join(', '), settings.output,
+      lastRun?.status].filter(Boolean).join(' · ');
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'secondary';
+    edit.textContent = 'Editar';
+    edit.addEventListener('click', () => { selectSchedule(entry); fields.branch.focus(); });
+    row.append(title, details, edit);
+    scheduleList.append(row);
+  }
+}
+async function refresh(loadSettings = false) {
+  try {
+    const { schedules, supplierLayouts: layouts, status, progress, busy } = await (await fetch('/api/status')).json();
+    supplierLayouts = layouts ?? {};
+    renderSchedules(schedules ?? []);
+    if (loadSettings && schedules?.length) selectSchedule(schedules[0]);
+    manual.disabled = busy;
+    progressContainer.hidden = !progress;
+    if (progress) {
+      const label = progress.file
+        ? progress.phase + ' · ' + progress.file + ' (' + progress.index + ' de ' + progress.total + ')'
+        : progress.phase;
+      if (progressLabel.textContent !== label) progressLabel.textContent = label;
+      progressBar.value = progress.percent;
+      progressBar.setAttribute('aria-valuetext', progress.percent + '% · ' + label);
+      progressPercent.textContent = progress.percent + '%';
+    }
+    state.textContent = [status.status, status.at && new Date(status.at).toLocaleString('pt-BR'), ...status.files]
+      .filter(Boolean).join('\n');
+    return busy;
+  } catch {
+    progressContainer.hidden = true;
+    state.textContent = 'Painel sem conexão com o serviço.';
+  }
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const files = selectedFiles();
+  if (!files.length) { message.textContent = 'Selecione pelo menos um arquivo.'; return; }
+  saveButton.disabled = true;
+  try {
+    const response = await send('/api/schedules', { id: scheduleId, settings: settings(), files });
+    const saved = await response.json();
+    selectSchedule(saved);
+    message.textContent = 'Agendamento salvo.';
+    await refresh();
+  } catch (error) { message.textContent = error.message; }
+  finally { saveButton.disabled = false; }
+});
+manual.addEventListener('click', async () => {
+  if (!form.reportValidity() || !fields.date.value) return;
+  const files = selectedFiles();
+  if (!files.length) {
+    message.textContent = 'Selecione pelo menos um arquivo.';
+    return;
+  }
+  try {
+    await send('/api/run', { settings: settings(), date: fields.date.value + 'T00:00:00', start: fields.start.value ? fields.start.value + 'T00:00:00' : null, files, closing: fields.mode.value === "closing" });
+    message.textContent = 'Exportação solicitada.';
+    await refresh();
+  } catch (error) { message.textContent = error.message; }
+});
+function configureLookup(container) {
+  const field = container.querySelector('input');
+  const menu = container.querySelector('[role="listbox"]');
+  const name = container.querySelector('.lookup-name');
+  let items = [];
+  let position = -1;
+  let timer;
+  let currentRequest;
+  function close() {
+    clearTimeout(timer);
+    currentRequest?.abort();
+    menu.hidden = true;
+    field.setAttribute('aria-expanded', 'false');
+    field.removeAttribute('aria-activedescendant');
+    position = -1;
+  }
+  function showFeedback(text) {
+    const message = document.createElement('div');
+    message.className = 'lookup-feedback';
+    message.setAttribute('role', 'status');
+    message.textContent = text;
+    menu.replaceChildren(message);
+  }
+  function select(item) {
+    field.value = item.code;
+    if (field === fields.supplier) applySupplierLayout();
+    name.textContent = item.name;
+    close();
+  }
+  function highlight(index) {
+    position = index;
+    [...menu.querySelectorAll('[role="option"]')].forEach((option, i) => {
+      option.setAttribute('aria-selected', String(i === index));
+      if (i === index) {
+        field.setAttribute('aria-activedescendant', option.id);
+        option.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+  function lookup(delay = 0) {
+    clearTimeout(timer);
+    currentRequest?.abort();
+    field.removeAttribute('aria-activedescendant');
+    position = -1;
+    items = [];
+    menu.hidden = false;
+    field.setAttribute('aria-expanded', 'true');
+    showFeedback('Pesquisando…');
+    timer = setTimeout(async () => {
+      const query = field.value.trim();
+      const request = new AbortController();
+      currentRequest = request;
+      try {
+        const response = await fetch('/api/lookups/' + container.dataset.source + '?q=' + encodeURIComponent(query),
+          { signal: request.signal });
+        if (!response.ok) throw new Error();
+        const matches = await response.json();
+        if (currentRequest !== request || request.signal.aborted || menu.hidden) return;
+        items = matches;
+        menu.replaceChildren();
+        if (!items.length) showFeedback('Nenhum resultado.');
+        for (const [index, item] of items.entries()) {
+          const option = document.createElement('div');
+          const code = document.createElement('strong');
+          const label = document.createElement('span');
+          code.className = 'lookup-code';
+          code.textContent = item.code;
+          label.textContent = item.name;
+          option.className = 'lookup-item';
+          option.id = menu.id + '-' + index;
+          option.setAttribute('role', 'option');
+          option.setAttribute('aria-selected', 'false');
+          option.append(code, label);
+          option.addEventListener('pointerdown', event => event.preventDefault());
+          option.addEventListener('click', () => select(item));
+          menu.append(option);
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError' && !menu.hidden)
+          showFeedback('Pesquisa indisponível. Confira a conexão Oracle pela engrenagem.');
+      }
+    }, delay);
+  }
+  field.addEventListener('focus', () => lookup());
+  field.addEventListener('input', () => { name.textContent = ''; lookup(180); });
+  field.addEventListener('blur', close);
+  field.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.hidden) { event.preventDefault(); close(); }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (menu.hidden) { lookup(); return; }
+      if (!items.length) return;
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      highlight(position < 0 && delta < 0 ? items.length - 1 : Math.max(0, Math.min(items.length - 1, position + delta)));
+    }
+    if (event.key === 'Enter' && !menu.hidden && items.length) {
+      event.preventDefault();
+      select(items[Math.max(0, position)]);
+    }
+  });
+}
+document.querySelectorAll('.lookup').forEach(configureLookup);
+const oracleDialog = document.querySelector('#oracle-settings');
+const openOracle = document.querySelector('#open-oracle');
+const oracleAlias = document.querySelector('#oracle-alias');
+const oracleForm = document.querySelector('#oracle');
+openOracle.addEventListener('click', () => {
+  oracleDialog.showModal();
+  loadOracle().catch(error => { oracleMessage.textContent = error.message; });
+});
+document.querySelector('#close-oracle').addEventListener('click', () => oracleDialog.close());
+oracleDialog.addEventListener('close', () => {
+  oracleFields.password.value = '';
+  oracleMessage.textContent = '';
+  openOracle.focus();
+});
+const oracleFields = oracleForm.elements;
+const oracleMessage = document.querySelector('#oracle-message');
+const testButton = document.querySelector('#test-oracle');
+function options(id, values) {
+  document.querySelector(id).replaceChildren(...values.map(value => {
+    const option = document.createElement('option');
+    option.value = value;
+    return option;
+  }));
+}
+function oracleInput() {
+  return Object.fromEntries(new FormData(oracleForm));
+}
+async function loadOracle() {
+  const result = await fetch('/api/oracle');
+  if (!result.ok) throw new Error('Não foi possível ler a configuração Oracle.');
+  const config = await result.json();
+  oracleAlias.textContent = config.hasPassword && config.alias
+    ? 'Oracle · ' + (config.alias.startsWith('(') ? 'Descritor direto' : config.alias)
+    : 'Oracle sem configuração';
+  oracleFields.tnsDirectory.value = config.directory;
+  oracleFields.alias.value = config.alias;
+  oracleFields.user.value = config.user;
+  oracleFields.password.placeholder = config.hasPassword ? 'Senha salva nesta conta Windows' : '';
+  options('#tns-directories', config.directories);
+  options('#tns-aliases', config.aliases);
+}
+oracleFields.tnsDirectory.addEventListener('change', async () => {
+  try {
+    const result = await send('/api/oracle/aliases', oracleInput());
+    const aliases = await result.json();
+    options('#tns-aliases', aliases);
+    oracleMessage.textContent = aliases.length || !oracleFields.tnsDirectory.value.trim()
+      ? '' : 'Nenhum alias encontrado nesta pasta.';
+  } catch (error) { oracleMessage.textContent = error.message; }
+});
+async function oracleAction(test) {
+  if (!oracleForm.reportValidity()) return;
+  testButton.disabled = true;
+  oracleMessage.textContent = test ? 'Testando conexão...' : 'Salvando conexão...';
+  try {
+    const result = await send(test ? '/api/oracle/test' : '/api/oracle', oracleInput());
+    if (test) oracleMessage.textContent = 'Conectado ao Oracle ' + (await result.json()).version + '.';
+    else {
+      oracleFields.password.value = '';
+      await loadOracle();
+      oracleMessage.textContent = 'Conexão salva.';
+    }
+  } catch (error) { oracleMessage.textContent = error.message; }
+  finally { testButton.disabled = false; }
+}
+testButton.addEventListener('click', () => oracleAction(true));
+oracleForm.addEventListener('submit', event => { event.preventDefault(); oracleAction(false); });
+loadOracle().catch(error => { oracleMessage.textContent = error.message; });
+async function pollStatus(loadSettings = false) {
+  const busy = await refresh(loadSettings);
+  setTimeout(pollStatus, busy ? 450 : 1500);
+}
+pollStatus(true);
+</script>
+</body></html>
+
+
+

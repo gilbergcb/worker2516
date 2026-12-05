@@ -1,0 +1,105 @@
+SELECT DISTINCT
+          TIPOREG
+          , CNPJFABRICANTE
+          , RAZAOSOCIAL
+          , CODPROD
+          , TIPOEMBALAGEM
+          , CODAUXILIAR
+          , TIPOCODBARRA
+          , DESCRICAO
+          , DIVISAO
+          , FILLER1
+          , STATUS
+          , FILLER2
+     FROM (
+    SELECT DISTINCT
+           'V' TIPOREG
+          ,FP.CGC AS CNPJFABRICANTE
+          ,FP.FORNECEDOR AS RAZAOSOCIAL
+          ,PCPRODUT.CODPROD
+          ,0 TIPOEMBALAGEM
+          ,CASE WHEN ALIENA.CODPROD IS NOT NULL THEN TO_CHAR(ALIENA.CODAUXILIAR)
+                WHEN NVL(PRODPAI.CODAUXILIAR,0) > 0 THEN TO_CHAR(PRODPAI.CODAUXILIAR)
+                WHEN NVL(PCPRODUT.CODAUXILIAR,0) > 0 THEN TO_CHAR(PCPRODUT.CODAUXILIAR)
+                ELSE TO_CHAR(PCPRODUT.CODPROD) END AS CODAUXILIAR
+          ,'1' TIPOCODBARRA
+          ,(PCPRODUT.DESCRICAO||' '||PCPRODUT.EMBALAGEM) DESCRICAO
+          ,(SELECT S.DESCRICAO FROM PCSECAO S WHERE S.CODSEC = PCPRODUT.CODSEC) AS DIVISAO
+          ,'' FILLER1
+          ,FL.STATUS
+          ,'' FILLER2
+      FROM PCPRODUT
+          ,PCFORNEC
+          ,PCFORNEC FP
+          ,PCHISTEST E
+          ,(select pcprodut.codprod, pcprodut.codprodmaster, pcprodut.codauxiliar from pcprodut
+             where pcprodut.codprod = pcprodut.codprodmaster) prodpai
+          ,(
+            SELECT CODPROD, MIN(STATUS) AS STATUS FROM (
+              SELECT CODPROD, 'A' AS STATUS FROM PCPRODFILIAL WHERE NVL(FORALINHA,'N') = 'N' AND CODFILIAL IN (:branch)
+              UNION
+              SELECT CODPROD, 'I' AS STATUS FROM PCPRODFILIAL WHERE NVL(FORALINHA,'N') = 'S' AND CODFILIAL IN (:branch)
+            ) GROUP BY CODPROD
+           ) FL
+          ,(SELECT AF.REFWINTHOR AS CODPROD
+                  ,AF.ALIENACAO AS CODAUXILIAR
+              FROM PCALIENAFORNEC AF
+             WHERE AF.CATEGORIA = 13
+           ) ALIENA
+     WHERE PCFORNEC.CODFORNEC = PCPRODUT.CODFORNEC
+       AND FP.CODFORNEC       = PCFORNEC.CODFORNECPRINC
+       AND PCPRODUT.CODFORNEC IN (SELECT f.CODFORNEC FROM PCFORNEC f WHERE f.CODFORNECPRINC = :principal)
+       AND PCPRODUT.CODPROD = FL.CODPROD
+       AND E.CODPROD = PCPRODUT.CODPROD
+       AND PCPRODUT.CODPROD = PRODPAI.CODPROD(+)
+       AND E.CODFILIAL IN (:branch)
+       AND PCPRODUT.CODPROD = ALIENA.CODPROD(+)
+       AND E.DATA = :stockDate
+       AND NVL(PCPRODUT.TIPOMERC,'XX') NOT IN('CB','PB')
+       AND NVL(PCPRODUT.OBS,'XX') NOT IN ('TR')
+    -----------------------------------------------------------
+    UNION
+    -----------------------------------------------------------
+    SELECT DISTINCT
+           'V' TIPOREG
+          ,FP.CGC AS CNPJFABRICANTE
+          ,FP.FORNECEDOR AS RAZAOSOCIAL
+          ,PCPRODUT.CODPROD
+          ,0 TIPOEMBALAGEM
+          ,CASE WHEN ALIENA.CODPROD IS NOT NULL THEN TO_CHAR(ALIENA.CODAUXILIAR)
+                WHEN NVL(PRODPAI.CODAUXILIAR,0) > 0 THEN TO_CHAR(PRODPAI.CODAUXILIAR)
+                WHEN NVL(PCPRODUT.CODAUXILIAR,0) > 0 THEN TO_CHAR(PCPRODUT.CODAUXILIAR)
+                ELSE TO_CHAR(PCPRODUT.CODPROD) END AS CODAUXILIAR
+          ,'1' TIPOCODBARRA
+          ,(PCPRODUT.DESCRICAO||' '||PCPRODUT.EMBALAGEM) DESCRICAO
+          ,(SELECT S.DESCRICAO FROM PCSECAO S WHERE S.CODSEC = PCPRODUT.CODSEC) AS DIVISAO
+          ,'' FILLER1
+          ,FL.STATUS
+          ,'' FILLER2
+      FROM PCPRODUT
+          ,PCFORNEC
+          ,PCFORNEC FP
+          ,(select pcprodut.codprod, pcprodut.codprodmaster, pcprodut.codauxiliar from pcprodut
+             where pcprodut.codprod = pcprodut.codprodmaster) prodpai
+          ,(
+            SELECT CODPROD, MIN(STATUS) AS STATUS FROM (
+              SELECT CODPROD, 'A' AS STATUS FROM PCPRODFILIAL WHERE NVL(FORALINHA,'N') = 'N' AND CODFILIAL IN (:branch)
+              UNION
+              SELECT CODPROD, 'I' AS STATUS FROM PCPRODFILIAL WHERE NVL(FORALINHA,'N') = 'S' AND CODFILIAL IN (:branch)
+            ) GROUP BY CODPROD
+           ) FL
+          ,(SELECT AF.REFWINTHOR AS CODPROD
+                  ,AF.ALIENACAO AS CODAUXILIAR
+              FROM PCALIENAFORNEC AF
+             WHERE AF.CATEGORIA = 13
+           ) ALIENA
+     WHERE PCFORNEC.CODFORNEC = PCPRODUT.CODFORNEC
+       AND FP.CODFORNEC       = PCFORNEC.CODFORNECPRINC
+       AND PCPRODUT.CODFORNEC IN (SELECT f.CODFORNEC FROM PCFORNEC f WHERE f.CODFORNECPRINC = :principal)
+       AND PCPRODUT.CODPROD = FL.CODPROD
+       AND PCPRODUT.CODPROD = PRODPAI.CODPROD(+)
+       AND PCPRODUT.CODPROD = ALIENA.CODPROD(+)
+       AND NVL(PCPRODUT.TIPOMERC,'XX') NOT IN('CB','PB')
+       AND NVL(PCPRODUT.OBS,'XX') NOT IN ('TR')
+       )
+ORDER BY CODPROD

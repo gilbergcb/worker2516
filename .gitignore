@@ -1,0 +1,25 @@
+# O workspace também contém material local de homologação. Publique apenas o código.
+/*
+!/.gitignore
+!/README.md
+!/Worker2516/
+
+/Worker2516/*
+!/Worker2516/*.cs
+!/Worker2516/Worker2516.csproj
+!/Worker2516/appsettings.json
+!/Worker2516/appsettings.Development.json
+!/Worker2516/Properties/
+!/Worker2516/Sql/
+!/Worker2516/installer/
+!/Worker2516/wwwroot/
+
+/Worker2516/Properties/*
+!/Worker2516/Properties/launchSettings.json
+/Worker2516/Sql/*
+!/Worker2516/Sql/*.sql
+/Worker2516/installer/*
+!/Worker2516/installer/Worker2516.iss
+!/Worker2516/installer/Build-Installer.ps1
+/Worker2516/wwwroot/*
+!/Worker2516/wwwroot/index.html
