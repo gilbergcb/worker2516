@@ -3,7 +3,8 @@ using System.Text.Json;
 using Microsoft.Data.Sqlite;
 
 sealed record RunLog(string? Branch, int? Supplier, DateOnly? From, DateOnly? To, DateTime StartedAt,
-    Guid? ScheduleId, string Source, ExportFiles? Requested, string Outcome, RunState State, string[] WithoutData);
+    Guid? ScheduleId, string Source, ExportFiles? Requested, string Outcome, RunState State, string[] WithoutData,
+    int Attempt = 1, DateTime? RetryAt = null);
 
 sealed class ExportStore
 {
@@ -83,6 +84,18 @@ sealed class ExportStore
             WHERE id IN (SELECT MAX(id) FROM runs WHERE schedule_id IS NOT NULL GROUP BY schedule_id)
             """, row => (Id: Guid.Parse(row.GetString(0)), State: Deserialize<RunLog>(row.GetString(1)).State))
             .ToDictionary(entry => entry.Id, entry => entry.State);
+    }
+
+    // Última execução de hoje de cada agendamento que terminou interrompida ou com falha, para retomar
+    // as novas tentativas depois que o serviço reinicia.
+    public RunLog[] UnfinishedToday(DateOnly today)
+    {
+        using var db = Open();
+        return ReadRows(db, null, """
+            SELECT payload FROM runs
+            WHERE id IN (SELECT MAX(id) FROM runs WHERE schedule_id IS NOT NULL AND run_day = $day GROUP BY schedule_id)
+              AND outcome IN ('interrupted', 'failed')
+            """, row => Deserialize<RunLog>(row.GetString(0)), ("$day", today.DayNumber));
     }
 
     public long BeginRun(RunLog log)

@@ -547,7 +547,11 @@ document.querySelector('#new-schedule').addEventListener('click', () => {
   fields.branch.focus();
 });
 function scheduleInfo(entry) {
-  return entry.settings.enabled ? runKind(entry.lastRun?.status) : { kind: 'off', label: 'Desativado' };
+  if (!entry.settings.enabled) return { kind: 'off', label: 'Desativado' };
+  const info = runKind(entry.lastRun?.status);
+  if (entry.retry && info?.kind !== 'run')
+    return { kind: 'fail', label: 'Nova tentativa ' + new Date(entry.retry.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) };
+  return info;
 }
 function renderSchedules(entries) {
   const signature = JSON.stringify(entries) + '|' + scheduleFilter.value + '|' + scheduleView.value;
@@ -604,8 +608,10 @@ function renderSchedules(entries) {
     layout.textContent = settings.layoutVersion === '3.1./2' ? 'L2' : 'L3';
     layout.title = 'Layout 11 versão ' + (settings.layoutVersion || '3.1./3');
     const status = chip(info);
-    row.title = [lastRun?.status, lastRun?.at && new Date(lastRun.at).toLocaleString('pt-BR')].filter(Boolean).join('\n')
-      || 'Ainda não executado';
+    row.title = [lastRun?.status, lastRun?.at && new Date(lastRun.at).toLocaleString('pt-BR'),
+      entry.retry && 'Tentativa ' + entry.retry.attempt + ' de ' + entry.retry.max + ' às '
+        + new Date(entry.retry.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })]
+      .filter(Boolean).join('\n') || 'Ainda não executado';
     row.append(time, name, layout, status);
     if (info?.kind === 'fail' && lastRun?.status) {
       const error = document.createElement('span');

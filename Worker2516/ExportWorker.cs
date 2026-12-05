@@ -18,7 +18,41 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
     ExportProgress? progress;
     bool busy;
 
-    sealed record Job(Settings Settings, DateTime Start, DateTime Date, ExportFiles Files, Guid? ScheduleId = null);
+    // Intervalos entre as novas tentativas de um agendamento que falhou por rede ou banco indisponível.
+    static readonly TimeSpan[] RetryDelays = [TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(30)];
+    static int MaxAttempts => RetryDelays.Length + 1;
+    readonly Dictionary<Guid, Retry> retries = ResumeInterrupted(store, log);
+
+    sealed record Job(Settings Settings, DateTime Start, DateTime Date, ExportFiles Files, Guid? ScheduleId = null, int Attempt = 1);
+    sealed record Retry(int Attempt, DateTime Next, DateTime Start, DateTime Date, DateOnly Day);
+
+    // Ao iniciar, retoma as novas tentativas pendentes de hoje: execuções agendadas interrompidas pela parada
+    // do serviço e falhas passageiras que já tinham tentativa marcada. Nenhuma roda antes de um minuto.
+    static Dictionary<Guid, Retry> ResumeInterrupted(ExportStore store, ILogger log)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var resumed = new Dictionary<Guid, Retry>();
+        try
+        {
+            foreach (var run in store.UnfinishedToday(today))
+            {
+                if (run.ScheduleId is not Guid id || run.From is not DateOnly from || run.To is not DateOnly to
+                    || run.Attempt >= MaxAttempts || (run.Outcome == "failed" && run.RetryAt is null))
+                    continue;
+                var soon = DateTime.Now.AddMinutes(1);
+                var next = run.RetryAt is DateTime at && at > soon ? at : soon;
+                resumed[id] = new(run.Attempt + 1, next,
+                    from.ToDateTime(TimeOnly.MinValue), to.ToDateTime(TimeOnly.MinValue), today);
+                log.LogWarning("Nova tentativa do agendamento {ScheduleId} ({Attempt} de {Max}) retomada para {Next:HH:mm}"
+                    + " após o reinício do serviço.", id, run.Attempt + 1, MaxAttempts, next);
+            }
+        }
+        catch (SqliteException error)
+        {
+            log.LogError(error, "Não foi possível verificar execuções interrompidas.");
+        }
+        return resumed;
+    }
 
     public object Snapshot()
     {
@@ -36,7 +70,10 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
                     entry.Id,
                     entry.Settings,
                     entry.Files,
-                    lastRun = history.GetValueOrDefault(entry.Id)
+                    lastRun = history.GetValueOrDefault(entry.Id),
+                    retry = retries.GetValueOrDefault(entry.Id) is { } retry
+                        ? new { at = retry.Next, attempt = retry.Attempt, max = MaxAttempts }
+                        : null
                 }).ToArray(),
                 supplierLayouts = layouts,
                 status,
@@ -115,6 +152,20 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
                 pending = null;
                 if (job is null)
                 {
+                    foreach (var (retryId, retry) in retries.Where(entry => now >= entry.Value.Next)
+                                 .OrderBy(entry => entry.Value.Next).ToArray())
+                    {
+                        retries.Remove(retryId);
+                        // Usa a configuração atual do agendamento, caso a pasta ou o fornecedor tenham sido corrigidos.
+                        var entry = schedules.FirstOrDefault(schedule => schedule.Id == retryId);
+                        if (entry is null || !entry.Settings.Enabled || !entry.Settings.Valid) continue;
+                        job = new(entry.Settings, retry.Start, retry.Date, entry.Files, retryId, retry.Attempt);
+                        scheduled = retry.Day;
+                        break;
+                    }
+                }
+                if (job is null)
+                {
                     var due = schedules.Where(entry => entry.Settings.Enabled && entry.Settings.Valid
                             && history.GetValueOrDefault(entry.Id)?.LastScheduled != today
                             && TimeOnly.FromDateTime(now) >= TimeOnly.Parse(entry.Settings.Time))
@@ -136,17 +187,19 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
 
             var run = new RunLog(job.Settings.Branch, job.Settings.Supplier, DateOnly.FromDateTime(job.Start),
                 DateOnly.FromDateTime(job.Date), now, job.ScheduleId, job.ScheduleId is null ? "manual" : "scheduled",
-                job.Files, "running", status, []);
+                job.Files, "running", status, [], job.Attempt);
             long? runId = null;
             try
             {
                 runId = store.BeginRun(run);
-                log.LogInformation("Início da exportação {Source} (execução {RunId}). Filial {Branch}, fornecedor {Supplier},"
+                log.LogInformation("Início da exportação {Source} (execução {RunId}, tentativa {Attempt} de {Max})."
+                    + " Filial {Branch}, fornecedor {Supplier},"
                     + " período {From:dd/MM/yyyy} a {To:dd/MM/yyyy}, arquivos {Files}, pasta de saída {Output}.",
-                    run.Source, runId, job.Settings.Branch, job.Settings.Supplier, job.Start, job.Date, job.Files, job.Settings.Output);
+                    run.Source, runId, job.Attempt, job.ScheduleId is null ? 1 : MaxAttempts,
+                    job.Settings.Branch, job.Settings.Supplier, job.Start, job.Date, job.Files, job.Settings.Output);
                 var result = await OracleExport.RunComparison(oracleSettings, job.Settings, shares, job.Start, job.Date, job.Files, stop, ReportProgress);
-                log.LogInformation("Fim da exportação (execução {RunId}): {Status} Arquivos: {Generated}.",
-                    runId, result.Status, string.Join(", ", result.Files));
+                log.LogInformation("Fim da exportação (execução {RunId}, tentativa {Attempt}): {Status} Arquivos: {Generated}.",
+                    runId, job.Attempt, result.Status, string.Join(", ", result.Files));
                 Finish(runId, run with
                 {
                     State = new(result.Status, DateTime.Now, result.Files, scheduled),
@@ -176,7 +229,25 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
                 };
                 var where = step?.File is { } file ? $" Etapa: {step.Phase} · {file}." : "";
                 message += $"{where} Detalhes no log: {FileLoggerProvider.Folder}";
-                Finish(runId, run with { State = new(message, DateTime.Now, [], scheduled), Outcome = "failed" });
+                DateTime? retryAt = null;
+                if (job.ScheduleId is Guid scheduleId)
+                {
+                    if (job.Attempt < MaxAttempts && TransientFailure.Matches(error))
+                    {
+                        var next = DateTime.Now + RetryDelays[job.Attempt - 1];
+                        retryAt = next;
+                        lock (gate)
+                            retries[scheduleId] = new(job.Attempt + 1, next, job.Start, job.Date,
+                                scheduled ?? DateOnly.FromDateTime(now));
+                        message += $" Nova tentativa automática às {next:HH:mm} ({job.Attempt + 1} de {MaxAttempts}).";
+                        log.LogWarning("Falha passageira na execução {RunId}; nova tentativa ({Attempt} de {Max}) às {Next:HH:mm}.",
+                            runId, job.Attempt + 1, MaxAttempts, next);
+                    }
+                    else if (job.Attempt > 1)
+                        message += $" Tentativa {job.Attempt} de {MaxAttempts}"
+                            + (job.Attempt < MaxAttempts ? "; a falha não é passageira e não será repetida." : "; tentativas automáticas esgotadas.");
+                }
+                Finish(runId, run with { State = new(message, DateTime.Now, [], scheduled), Outcome = "failed", RetryAt = retryAt });
             }
             catch (OperationCanceledException) when (stop.IsCancellationRequested)
             {

@@ -16,17 +16,25 @@ record Settings(string Branch, int Supplier, string Time, string Output, bool En
 
 sealed class ExportOutputException(string message, Exception inner) : IOException(message, inner)
 {
+    // O compartilhamento de rede da pasta de saída não respondeu: o servidor pode estar fora do ar.
+    public bool Unreachable { get; private init; }
+
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     public static ExportOutputException For(string folder, Exception error, string? shareUser = null)
     {
-        if (shareUser is not null)
-            return new($"Não foi possível gravar na pasta de saída {folder}: {error.Message} A conexão ao compartilhamento"
-                + $" foi feita com o usuário {shareUser}; verifique se ele tem permissão de gravação nessa pasta.", error);
         using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
         var account = identity.Name;
         var localService = identity.User?.IsWellKnown(System.Security.Principal.WellKnownSidType.LocalServiceSid) == true;
         var root = Path.GetPathRoot(folder) ?? "";
-        var network = folder.StartsWith(@"\\", StringComparison.Ordinal)
+        var unc = folder.StartsWith(@"\\", StringComparison.Ordinal);
+        // Sem credencial, o SERVIÇO LOCAL também não enxerga o compartilhamento; nesse caso vale a dica de credencial.
+        if (unc && error is not UnauthorizedAccessException && (shareUser is not null || !localService) && !Directory.Exists(root))
+            return new($"Não foi possível gravar na pasta de saída {folder}: o compartilhamento {root} não respondeu."
+                + " Verifique se o servidor está ligado e acessível pela rede.", error) { Unreachable = true };
+        if (shareUser is not null)
+            return new($"Não foi possível gravar na pasta de saída {folder}: {error.Message} A conexão ao compartilhamento"
+                + $" foi feita com o usuário {shareUser}; verifique se ele tem permissão de gravação nessa pasta.", error);
+        var network = unc
             || (root.Length > 0 && Directory.Exists(root) && new DriveInfo(root).DriveType == DriveType.Network);
         var hint = root.Length == 3 && char.IsAsciiLetter(root[0]) && !Directory.Exists(root)
             ? $" A unidade {root[..2]} não existe para a conta {account}: unidades de rede mapeadas valem só para a"
