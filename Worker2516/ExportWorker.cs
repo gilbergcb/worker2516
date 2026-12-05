@@ -83,6 +83,15 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
         }
     }
 
+    // Pastas de saída dos agendamentos ativos, para o painel conferir se estão acessíveis.
+    public string[] Outputs()
+    {
+        lock (gate)
+            return schedules.Where(entry => entry.Settings.Enabled && entry.Settings.Valid)
+                .Select(entry => entry.Settings.Output.TrimEnd('\\'))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
     public void RememberSupplierLayout(int supplier, string layoutVersion)
     {
         lock (gate)

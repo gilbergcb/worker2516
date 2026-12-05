@@ -35,6 +35,7 @@ builder.Services.AddSingleton<NetworkShares>();
 builder.Services.AddSingleton<ExportStore>();
 builder.Services.AddSingleton<ExportWorker>();
 builder.Services.AddHostedService(provider => provider.GetRequiredService<ExportWorker>());
+builder.Services.AddSingleton<ServiceHealth>();
 var app = builder.Build();
 app.Use(async (context, next) =>
 {
@@ -52,8 +53,15 @@ app.Use(async (context, next) =>
     await next();
 });
 app.UseDefaultFiles();
-app.UseStaticFiles();
+// O painel muda a cada versão instalada: o navegador revalida em vez de reaproveitar a cópia antiga.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache"
+});
 app.MapGet("/api/status", (ExportWorker worker) => worker.Snapshot());
+app.MapGet("/api/health", (ServiceHealth health) => health.Current());
+app.MapPost("/api/health/refresh", (ServiceHealth health) => health.Current(refresh: true));
+app.MapGet("/api/log", (int? lines) => ServiceLog.Tail(lines ?? 40));
 app.MapGet("/api/history", (ExportStore store, long? branch, int? supplier, DateOnly? from, DateOnly? to,
     bool? byReference, int? page) =>
 {

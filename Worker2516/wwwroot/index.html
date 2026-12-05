@@ -17,74 +17,126 @@
   --teal-dark:#063b38;
   --soft:#e6f1ef;
   --focus:#087e75;
+  --ok:#1f8a5b;
+  --warn:#c98a12;
+  --fail:#c2392d;
+  --run:#2b74b8;
+  --off:#a9bab8;
+  --mono:"Cascadia Mono",Consolas,monospace;
   background:var(--paper);
   color:var(--ink);
 }
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0}
 ::selection{background:#bfe5de;color:var(--teal-dark)}
-.shell{max-width:1360px;margin:0 auto;padding:0 32px}
-.topbar{background:var(--teal-dark);color:white}
-.topbar .shell{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
-.brand h1{font-size:clamp(1.25rem,2.4vw,1.6rem);letter-spacing:-.02em;margin:0;line-height:1.15}
-.brand p{margin:2px 0 0;color:#c4e2de;font-size:.85rem}
-.top-controls{display:flex;align-items:center;gap:10px;min-width:0}
-.oracle-alias{font-size:.82rem;font-weight:650;color:#e0f4f0;overflow-wrap:anywhere;text-align:right}
-main.shell{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,1fr);align-items:start;gap:20px;padding-block:20px}
-.panel{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;min-width:0}
-.history-panel{grid-column:1/-1}
-.history-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:0 12px;align-items:end}
-.history-filters button{margin:10px 0}
-.history-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline;border-top:1px solid var(--line);padding:10px 0}
-.history-row .meta{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
-.history-row .detail{grid-column:2;font-size:.83rem;color:var(--muted);overflow-wrap:anywhere}
-.history-row details{grid-column:2;font-size:.83rem;color:var(--muted)}
-.history-row summary{cursor:pointer;color:var(--teal)}
-.history-row ul{margin:4px 0 0;padding-inline-start:18px;overflow-wrap:anywhere;font:.8rem/1.6 "Cascadia Mono",Consolas,monospace}
-.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:650;white-space:nowrap;line-height:1.5}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px;padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--teal-dark);color:#fff;font-weight:700;font-size:.8rem}
+.brand h1{font-size:1rem;margin:0;line-height:1.2;letter-spacing:-.01em}
+.brand p{margin:0;font-size:.75rem;color:var(--muted)}
+.nav{display:grid;gap:2px}
+.nav a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:600}
+.nav a:hover{background:var(--soft);color:var(--ink)}
+.nav a[aria-current=page]{background:var(--soft);color:var(--teal-dark);box-shadow:inset 3px 0 0 var(--teal)}
+.nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px;margin-top:4px}
+.side-head h2{margin:0;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#schedule-filter{min-height:34px;padding:5px 9px;font-size:.85rem}
+#schedule-list{display:grid;gap:1px;flex:1;min-height:80px;align-content:start}
+.group{display:flex;justify-content:space-between;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:10px 8px 3px;font-weight:650}
+.sched{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:0;padding:5px 8px;border:0;border-radius:6px;background:none;color:var(--ink);font-weight:400;text-align:left;cursor:pointer}
+.sched:hover{background:var(--soft);color:var(--ink)}
+.sched[aria-current=true]{background:#d5ebe6}
+.sched .name{font:.8rem/1.4 var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sched .time{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.sched.disabled .name{color:var(--muted);text-decoration:line-through}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--off);flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.fail{background:var(--fail)}.dot.run{background:var(--run);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dot.run{animation:none}}
+.empty-list{padding:10px 8px;color:var(--muted);font-size:.85rem;margin:0}
+.health{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:5px;font-size:.8rem}
+.health-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline}
+.health-row .dot{transform:translateY(-1px)}
+.health-row span:last-child{overflow-wrap:anywhere;color:var(--muted)}
+.health-row b{color:var(--ink);font-weight:600}
+.side-actions{display:flex;gap:6px}
+.side-actions button{flex:1;min-height:34px;padding:5px 8px;font-size:.82rem}
+main{padding:20px 24px;min-width:0;display:grid;gap:16px;align-content:start}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.page-head h2{margin:0;font-size:1.25rem}
+.card{padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.card-head h3{margin:0;font-size:.92rem}
+.count{font-size:.78rem;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.card-head a{font-size:.8rem;color:var(--teal);font-weight:600}
+.today{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:20px}
+.today-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.eyebrow{display:block;font-size:.75rem;color:var(--muted)}
+.big{font-size:1.6rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:12px;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:76px;margin-top:10px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;max-width:38px;min-width:4px;border-radius:3px 3px 0 0;background:var(--ok)}
+.bars .warn{background:var(--warn)}.bars .fail{background:var(--fail)}.bars .run{background:var(--run)}
+.bars .empty{flex:1;max-width:none;height:100%;background:none;display:grid;place-items:center;color:var(--muted);font-size:.82rem}
+.axis{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.stats{display:grid;gap:12px;align-content:center;border-left:1px solid var(--line);padding-left:18px}
+.stats span{display:block;font-size:.78rem;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
+.item{display:block;width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-bottom:6px;background:none;color:var(--ink);font-weight:400;text-align:left;min-height:0;cursor:pointer}
+.item:hover{background:var(--soft);color:var(--ink)}
+.item.fail{border-color:#efc0bb}.item.warn{border-color:#f0d9a6}
+.item .name{font:.8rem/1.4 var(--mono)}
+.item .tag{font-size:.72rem;font-weight:650;margin-left:6px}
+.item.fail .tag{color:var(--fail)}.item.warn .tag{color:#8a5d06}
+.item p{margin:2px 0 0;font-size:.78rem;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.quiet{border:1px dashed var(--line);border-radius:8px;padding:9px;font-size:.82rem;color:var(--muted);margin:0 0 6px}
+.activity{display:grid;gap:2px}
+.activity-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:.8rem;padding:4px 2px;border-bottom:1px solid var(--soft)}
+.activity-row .name{font-family:var(--mono);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.activity-row .when{color:var(--muted);font-size:.75rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.running-name{font:.85rem/1.4 var(--mono);font-weight:600}
+.last-run{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:.82rem}
+.last-run .eyebrow{margin-bottom:2px}
+#state-message{margin:4px 0 0;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere;max-width:none}
+#state-message:empty{display:none}
+#state-at{font-size:.75rem;color:var(--muted)}
+details.files{margin-top:6px;font-size:.8rem;color:var(--muted)}
+details.files summary{cursor:pointer;color:var(--teal)}
+details.files ul{margin:4px 0 0;padding-inline-start:18px;overflow-wrap:anywhere;font:.76rem/1.6 var(--mono)}
+.log{background:#0d2725;color:#cfe3df;border-radius:8px;padding:8px 10px;font:.76rem/1.65 var(--mono);height:230px;overflow:auto;overscroll-behavior:contain}
+.log-row{display:grid;grid-template-columns:auto 3.6em minmax(0,1fr);gap:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.log-row .lv{font-weight:700;color:#8fc7bd}.log-row.AVISO .lv{color:#f3c661}.log-row.ERRO .lv,.log-row.CRIT .lv{color:#ff9b90}
+.log-row .t{color:#7fa39d}
+.log-row[title]{cursor:help}
+.log-empty{color:#7fa39d}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;color:var(--muted);font-weight:600}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.72rem;font-weight:650;white-space:nowrap;line-height:1.6}
 .chip.ok{background:#dcefe9;color:#0b4f48}
 .chip.warn{background:#fbefd6;color:#6b4705}
 .chip.fail{background:#fbe3e1;color:#8a1f17}
 .chip.run{background:#dceaf7;color:#164a77}
 .chip.off{background:#edf1f0;color:var(--muted)}
 .subtle{color:var(--muted);font-size:.83rem}
-.toolbar{display:flex;gap:8px;margin:0 0 8px}
-.toolbar input,.toolbar select{min-height:36px;padding:6px 10px;font-size:.88rem}
-.toolbar input{flex:1}
-.toolbar select{width:auto}
-.folder-note{display:flex;gap:6px;align-items:center;margin:0 0 6px;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
-#schedule-list{max-height:min(560px,62vh);overflow:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line)}
-.schedule-item{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto auto;align-items:center;gap:4px 10px;width:100%;min-height:0;padding:8px 6px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font-weight:400;text-align:left;cursor:pointer}
-.schedule-item:first-child{border-top:0}
-.schedule-item:hover{background:var(--soft);color:var(--ink)}
-.schedule-item[aria-current=true]{background:#d5ebe6;box-shadow:inset 3px 0 0 var(--teal)}
-.schedule-item .time{font-variant-numeric:tabular-nums;font-weight:650;color:var(--teal-dark)}
-.schedule-item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.schedule-item .name b{font-weight:700}
-.schedule-item .layout{font-size:.75rem;color:var(--muted)}
-.schedule-item .error{grid-column:2/-1;font-size:.78rem;color:#8a1f17;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.empty-list{padding:14px 6px;color:var(--muted);font-size:.88rem}
-.run-summary{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
-.run-summary strong{font-size:.95rem}
-#state-message{margin:8px 0 0;font-size:.85rem;overflow-wrap:anywhere}
-#state-message:empty{display:none}
-#state-files{margin-top:8px;font-size:.83rem;color:var(--muted)}
-#state-files summary{cursor:pointer;color:var(--teal)}
-#state-files ul{margin:4px 0 0;padding-inline-start:18px;overflow-wrap:anywhere;font:.8rem/1.6 "Cascadia Mono",Consolas,monospace}
+.history-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:0 12px;align-items:end}
+.history-filters button{margin:8px 0}
+.history-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline;border-top:1px solid var(--line);padding:10px 0}
+.history-row .meta{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+.history-row .detail{grid-column:2;font-size:.83rem;color:var(--muted);overflow-wrap:anywhere}
+.history-row details{grid-column:2;font-size:.83rem;color:var(--muted)}
+.history-row summary{cursor:pointer;color:var(--teal)}
+.history-row ul{margin:4px 0 0;padding-inline-start:18px;overflow-wrap:anywhere;font:.8rem/1.6 var(--mono)}
+.editor{max-width:920px}
 .form-section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
-.form-section h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 2px}
+.form-section h3{margin:0 0 2px;font-size:.94rem}
 .grid-3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr);gap:0 14px}
 .section-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .hint{margin:4px 0 0;font-size:.8rem;color:var(--muted)}
-@media(max-width:620px){.grid-3{grid-template-columns:minmax(0,1fr)}.history-filters{grid-template-columns:minmax(0,1fr)}}
-.history-link{color:var(--teal);font-size:.88rem;font-weight:650}
-.history-panel .schedule-row ul{margin:6px 0 0;padding-inline-start:20px;overflow-wrap:anywhere}
-.history-panel .actions[hidden]{display:none}
-@media(max-width:900px){.history-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:390px){.history-filters{grid-template-columns:minmax(0,1fr)}}
-aside{min-width:0;display:grid;gap:16px}
-h2{font-size:1.2rem;letter-spacing:-.015em;line-height:1.2;margin:0 0 14px;font-weight:700}
-h3{font-size:.94rem;margin:0 0 6px}
+.editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.editor-head h3{margin:0;font-size:1.05rem}
 p{margin:10px 0;color:var(--muted);max-width:72ch}
 .form-group{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
@@ -104,20 +156,12 @@ button.secondary{background:white;color:var(--teal-dark);border-color:var(--cont
 button:hover{background:var(--teal-dark);color:white}
 button.secondary:hover{background:var(--soft);color:var(--teal-dark)}
 button:disabled{cursor:default;opacity:.55}
-button.icon-button{flex:none;width:42px;padding:0}
-button.settings-button{background:#14534f;border-color:#54817b;color:white}
-button.settings-button:hover{background:#226760}
-button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.settings-button:focus-visible{outline-color:#b9e8de}
-.panel-heading,.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.panel-heading h2,.dialog-heading h2{margin:0}
-.schedule-row{border-top:1px solid var(--line);padding:14px 0}
-.schedule-row:last-child{padding-bottom:0}
-.schedule-row p{margin:4px 0 8px;overflow-wrap:anywhere}
-#schedule-list{color:var(--muted)}
-#schedule-list strong{color:var(--ink)}
-pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font: .86rem/1.65 "Cascadia Mono",Consolas,monospace}
+button.icon-button{flex:none;width:40px;padding:0}
+button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.dialog-heading h2{margin:0;font-size:1.2rem}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font:.86rem/1.65 var(--mono)}
 small,#manual-period{font-size:.83rem;color:var(--muted)}
 [role=alert]:empty,#oracle-message:empty,#share-message:empty,#share-list:empty{display:none}
 #share-list{list-style:none;margin:0 0 12px;padding:0}
@@ -129,9 +173,6 @@ dialog::backdrop{background:#0c2c2ab3}
 dialog[open]{animation:dialog-in .18s ease-out both}
 @keyframes dialog-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
-@media(max-width:900px){main.shell{grid-template-columns:minmax(0,1fr);gap:16px}}
-@media(max-width:620px){.shell{padding-inline:16px}.topbar .shell{padding-block:18px}main.shell{padding-block:16px}.panel,dialog{padding:16px}aside{grid-template-columns:minmax(0,1fr)}.panel-heading{align-items:flex-start;flex-wrap:wrap}.brand p{font-size:.8rem}}
-@media(max-width:390px){.grid{grid-template-columns:minmax(0,1fr)}.top-controls{gap:6px}.oracle-alias{font-size:.74rem}}
 .lookup{position:relative;min-width:0}
 .lookup label{margin-bottom:0}
 .lookup-name{display:block;margin-top:4px;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
@@ -141,69 +182,88 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 .lookup-item:hover,.lookup-item[aria-selected=true]{background:var(--soft)}
 .lookup-code{min-width:3ch;font-variant-numeric:tabular-nums;color:var(--teal-dark)}
 .lookup-feedback{padding:9px 10px;color:var(--muted);font-size:.83rem}
-.export-progress{margin:10px 0 0}
-.progress-summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
-#progress-label{font-size:.87rem;color:var(--ink);overflow-wrap:anywhere}
-#progress-percent{font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--teal-dark)}
-#progress-bar{display:block;appearance:none;width:100%;height:9px;border:0;border-radius:20px;overflow:hidden;background:var(--soft)}
+.export-progress{margin:8px 0 0}
+.progress-summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}
+#progress-label{font-size:.8rem;color:var(--ink);overflow-wrap:anywhere}
+#progress-percent{font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--teal-dark)}
+#progress-bar{display:block;appearance:none;width:100%;height:8px;border:0;border-radius:20px;overflow:hidden;background:var(--soft)}
 #progress-bar::-webkit-progress-bar{background:var(--soft)}
 #progress-bar::-webkit-progress-value{background:var(--teal)}
 #progress-bar::-moz-progress-bar{background:var(--teal)}
+@media(max-width:1280px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}#schedule-list{max-height:320px;overflow:auto}.history-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){main{padding:14px}.board,.today{grid-template-columns:minmax(0,1fr)}.stats{border-left:0;padding-left:0;grid-template-columns:1fr 1fr}.grid-3,.history-filters{grid-template-columns:minmax(0,1fr)}dialog{padding:16px}}
+@media(max-width:390px){.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <body>
-<header class="topbar">
-<div class="shell">
-<div class="brand">
-<h1>Exportações WinThor</h1>
-<p>Exportação manual e agendamento</p>
+<div class="app">
+<aside class="sidebar" aria-label="Navegação e agendamentos">
+<div class="brand"><span class="brand-mark" aria-hidden="true">WT</span><div><h1>Exportações WinThor</h1><p>Worker2516 · M-TRIX</p></div></div>
+<nav class="nav" aria-label="Seções">
+<a href="#visao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Visão geral</a>
+<a href="#agendamento"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 14v4M10 16h4"/></svg>Agendar ou exportar</a>
+<a href="#historico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4M3 4v5h5"/></svg>Histórico</a>
+</nav>
+<div class="side-head"><h2>Agendamentos <span id="schedule-count"></span></h2>
+<button type="button" id="new-schedule" class="secondary" style="min-height:28px;padding:2px 10px;font-size:.8rem">Novo</button></div>
+<input id="schedule-filter" type="search" placeholder="Filtrar sigla, fornecedor, filial" aria-label="Filtrar agendamentos">
+<div id="schedule-list"></div>
+<section class="health" aria-label="Estado do serviço" aria-live="polite">
+<div id="health-rows"><div class="health-row"><span class="dot"></span><span>Verificando conexões…</span></div></div>
+</section>
+<div class="side-actions">
+<button type="button" id="health-refresh" class="secondary" title="Verificar Oracle e pastas agora">Verificar</button>
+<button type="button" id="open-oracle" class="secondary" aria-haspopup="dialog" aria-controls="oracle-settings" title="Configurações: Oracle e pasta de rede">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.7 2.4 1.8 1 2.4-.6 2 3.4-1.7 1.8v2l1.7 1.8-2 3.4-2.4-.6-1.8 1L14 21h-4l-.7-2.4-1.8-1-2.4.6-2-3.4 1.7-1.8v-2L3.1 9.2l2-3.4 2.4.6 1.8-1L10 3z"/><circle cx="12" cy="12" r="3"/></svg>Configurações</button>
 </div>
-<div class="top-controls">
-<span class="oracle-alias" id="oracle-alias"></span>
-<button type="button" id="open-oracle" class="icon-button settings-button" aria-label="Configurações: Oracle e pasta de rede" title="Configurações: Oracle e pasta de rede" aria-haspopup="dialog" aria-controls="oracle-settings">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.7 2.4 1.8 1 2.4-.6 2 3.4-1.7 1.8v2l1.7 1.8-2 3.4-2.4-.6-1.8 1L14 21h-4l-.7-2.4-1.8-1-2.4.6-2-3.4 1.7-1.8v-2L3.1 9.2l2-3.4 2.4.6 1.8-1L10 3z"/><circle cx="12" cy="12" r="3"/></svg>
-</button>
-</div>
-</div>
-</header>
-<dialog id="oracle-settings" aria-labelledby="oracle-title">
-<form id="oracle">
-<div class="dialog-heading">
-<h2 id="oracle-title">Conexão Oracle</h2>
-<button type="button" id="close-oracle" class="secondary icon-button" aria-label="Fechar configuração Oracle">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-</button>
-</div>
-<p id="oracle-driver">ODP.NET Core · Oracle Database 19c ou superior</p>
-<label>Pasta do tnsnames.ora (para alias TNS)<input name="tnsDirectory" list="tns-directories" placeholder="C:\oracle\network\admin"></label>
-<datalist id="tns-directories"></datalist>
-<label>Alias TNS ou descritor Oracle<input name="alias" list="tns-aliases" required></label>
-<datalist id="tns-aliases"></datalist>
-<div class="grid">
-<label>Usuário Oracle<input name="user" autocomplete="username" required></label>
-<label>Senha Oracle<input name="password" type="password" autocomplete="current-password"></label>
-</div>
-<div class="actions"><button type="button" id="test-oracle" class="secondary">Testar conexão</button>
-<button type="submit">Salvar conexão</button></div>
-<p role="status" id="oracle-message"></p>
-</form>
-<form id="share" class="form-group">
-<h3>Pasta de rede</h3>
-<p><small>O serviço não usa as credenciais salvas no Windows do usuário. Para gravar em um compartilhamento, cadastre aqui o usuário com permissão de gravação. A pasta de saída deve usar o mesmo caminho, por exemplo \\servidor\compartilhamento\envio.</small></p>
-<ul id="share-list"></ul>
-<label>Compartilhamento<input name="share" required placeholder="\\servidor\compartilhamento"></label>
-<div class="grid">
-<label>Usuário<input name="user" required autocomplete="off" placeholder="SERVIDOR\usuario"></label>
-<label>Senha<input name="password" type="password" autocomplete="new-password"></label>
-</div>
-<div class="actions"><button type="button" id="test-share" class="secondary">Testar acesso</button>
-<button type="submit">Salvar credencial</button></div>
-<p role="status" id="share-message"></p>
-</form>
-</dialog>
+<p class="subtle" style="margin:0;padding:0 4px;font-size:.75rem" id="oracle-alias"></p>
+</aside>
 
+<main>
+<div class="page-head"><h2 id="view-title">Visão geral</h2><span class="live" id="updated-at"></span></div>
 
-<main class="shell"><form id="configuration" class="panel">
-<h2 id="schedule-title">Novo agendamento ou exportação manual</h2>
+<section id="view-visao" class="view" style="display:grid;gap:16px">
+<div class="card today">
+<div>
+<div class="today-top">
+<div><span class="eyebrow" id="today-range">Hoje</span><span class="big" id="today-count">0</span> <span class="subtle">execuções</span></div>
+<div class="legend" id="today-legend"></div>
+</div>
+<div class="bars" id="today-bars" role="img" aria-label="Execuções de hoje"></div>
+<div class="axis"><span id="axis-start"></span><span id="axis-end"></span></div>
+</div>
+<div class="stats">
+<div><span class="big" id="ok-ratio">–</span><span>agendamentos ok hoje</span></div>
+<div><span class="big" id="avg-duration">–</span><span>duração média</span></div>
+</div>
+</div>
+<div class="board">
+<section class="card" aria-labelledby="attention-title"><div class="card-head"><h3 id="attention-title">Precisa de atenção</h3><span class="count" id="attention-count"></span></div><div id="attention-list"></div></section>
+<section class="card" aria-labelledby="running-title"><div class="card-head"><h3 id="running-title">Rodando agora</h3><span class="count" id="running-count"></span></div>
+<div id="running-now"></div>
+<div id="export-progress" class="export-progress" hidden>
+<div class="progress-summary"><span id="progress-label" aria-live="polite"></span><span id="progress-percent" aria-hidden="true"></span></div>
+<progress id="progress-bar" max="100" value="0" aria-label="Progresso da exportação"></progress>
+</div>
+<div class="last-run"><span class="eyebrow">Última execução</span>
+<div><strong id="state-title">Carregando…</strong> <span id="state-at"></span></div>
+<p id="state-message"></p>
+<details id="state-files" class="files" hidden><summary></summary><ul></ul></details>
+</div>
+<div class="actions" style="margin-top:10px"><a href="#agendamento" class="secondary" id="go-manual" style="display:inline-flex;align-items:center;min-height:34px;padding:4px 12px;border:1px solid var(--control);border-radius:7px;color:var(--teal-dark);text-decoration:none;font-weight:650;font-size:.85rem">Exportação manual</a></div>
+</section>
+<section class="card" aria-labelledby="upcoming-title"><div class="card-head"><h3 id="upcoming-title">Próximas</h3><span class="count" id="upcoming-count"></span></div><div id="upcoming-list"></div></section>
+<section class="card" aria-labelledby="activity-title"><div class="card-head"><h3 id="activity-title">Atividade recente</h3><a href="#historico">ver tudo</a></div><div id="activity-list" class="activity"></div></section>
+</div>
+<section class="card" aria-labelledby="log-title">
+<div class="card-head"><h3 id="log-title">Log do serviço</h3><span class="live"><span class="dot run"></span>ao vivo · <span id="log-folder"></span></span></div>
+<div id="log-lines" class="log" tabindex="0" aria-label="Últimas linhas do log do serviço"></div>
+</section>
+</section>
+
+<section id="view-agendamento" class="view" hidden>
+<form id="configuration" class="card editor">
+<div class="editor-head"><h3 id="schedule-title">Novo agendamento ou exportação manual</h3><span id="schedule-last" class="subtle"></span></div>
 <div class="grid">
 <div class="lookup" data-source="branches">
 <label>Filial<input name="branch" required inputmode="search" pattern="[0-9]{1,10}" autocomplete="off" placeholder="Código ou fantasia" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="branch-list"></label>
@@ -234,13 +294,11 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 <label class="check"><input type="checkbox" name="files" value="Clients" checked> Clientes</label>
 <label class="check"><input type="checkbox" name="files" value="SalesForce" checked> Força de Vendas</label></div>
 </fieldset>
-
 <div class="form-section"><h3>Agendamento diário</h3>
 <label class="check"><input name="enabled" type="checkbox"> Ativar execução diária</label>
-<p class="hint">Usa o estoque histórico do dia anterior e o horário local do Windows.</p>
+<p class="hint">Usa o estoque histórico do dia anterior e o horário local do Windows. Falhas de rede ou do Oracle são repetidas até 3 vezes.</p>
 <div class="section-actions"><button id="save" class="secondary" type="submit">Salvar agendamento</button></div>
 </div>
-
 <div class="form-section"><h3>Exportação manual</h3>
 <div class="grid-3">
 <label>Atalho de arquivos
@@ -259,36 +317,9 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 </div>
 <p role="alert" id="message"></p>
 </form>
-<aside><section class="panel" aria-labelledby="execution-title">
-<div class="panel-heading"><h2 id="execution-title">Última execução</h2><a class="history-link" href="#history-title">Ver histórico</a></div>
-<div class="run-summary"><strong id="state-title">Carregando…</strong><span id="state-at" class="subtle"></span></div>
-<p id="state-message"></p>
-<div id="export-progress" class="export-progress" hidden>
-<div class="progress-summary">
-<span id="progress-label" aria-live="polite"></span><span id="progress-percent" aria-hidden="true"></span>
-</div>
-<progress id="progress-bar" max="100" value="0" aria-label="Progresso da exportação"></progress>
-</div>
-<details id="state-files" hidden><summary></summary><ul></ul></details>
 </section>
-<section class="panel" aria-labelledby="schedules-title"><div class="panel-heading">
-<h2 id="schedules-title">Agendamentos <span id="schedule-count" class="subtle"></span></h2>
-<button type="button" id="new-schedule" class="secondary">Novo</button>
-</div>
-<div class="toolbar">
-<input id="schedule-filter" type="search" placeholder="Filtrar por sigla, fornecedor ou filial" aria-label="Filtrar agendamentos">
-<select id="schedule-view" aria-label="Mostrar agendamentos">
-<option value="all">Todos</option>
-<option value="fail">Com falha</option>
-<option value="off">Desativados</option>
-</select>
-</div>
-<p id="schedule-folder" class="folder-note" hidden></p>
-<div id="schedule-list"></div>
-</section>
-</aside>
-<section class="panel history-panel" aria-labelledby="history-title">
-<h2 id="history-title">Histórico de gerações</h2>
+
+<section id="view-historico" class="view card" hidden aria-labelledby="view-title">
 <form id="history-form">
 <div class="history-filters">
 <label>Filial<input name="branch" inputmode="numeric" pattern="[0-9]{1,10}" placeholder="Todas"></label>
@@ -307,6 +338,43 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 </div>
 </section>
 </main>
+</div>
+
+<dialog id="oracle-settings" aria-labelledby="oracle-title">
+<form id="oracle">
+<div class="dialog-heading">
+<h2 id="oracle-title">Conexão Oracle</h2>
+<button type="button" id="close-oracle" class="secondary icon-button" aria-label="Fechar configurações">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+</button>
+</div>
+<p id="oracle-driver">ODP.NET Core · Oracle Database 19c ou superior</p>
+<label>Pasta do tnsnames.ora (para alias TNS)<input name="tnsDirectory" list="tns-directories" placeholder="C:\oracle\network\admin"></label>
+<datalist id="tns-directories"></datalist>
+<label>Alias TNS ou descritor Oracle<input name="alias" list="tns-aliases" required></label>
+<datalist id="tns-aliases"></datalist>
+<div class="grid">
+<label>Usuário Oracle<input name="user" autocomplete="username" required></label>
+<label>Senha Oracle<input name="password" type="password" autocomplete="current-password"></label>
+</div>
+<div class="actions"><button type="button" id="test-oracle" class="secondary">Testar conexão</button>
+<button type="submit">Salvar conexão</button></div>
+<p role="status" id="oracle-message"></p>
+</form>
+<form id="share" class="form-group">
+<h3>Pasta de rede</h3>
+<p><small>O serviço não usa as credenciais salvas no Windows do usuário. Para gravar em um compartilhamento, cadastre aqui o usuário com permissão de gravação. A pasta de saída deve usar o mesmo caminho, por exemplo \\servidor\compartilhamento\envio.</small></p>
+<ul id="share-list"></ul>
+<label>Compartilhamento<input name="share" required placeholder="\\servidor\compartilhamento"></label>
+<div class="grid">
+<label>Usuário<input name="user" required autocomplete="off" placeholder="SERVIDOR\usuario"></label>
+<label>Senha<input name="password" type="password" autocomplete="new-password"></label>
+</div>
+<div class="actions"><button type="button" id="test-share" class="secondary">Testar acesso</button>
+<button type="submit">Salvar credencial</button></div>
+<p role="status" id="share-message"></p>
+</form>
+</dialog>
 <script>
 const form = document.querySelector('#configuration');
 const fields = form.elements;
@@ -316,10 +384,18 @@ const stateAt = document.querySelector('#state-at');
 const stateMessage = document.querySelector('#state-message');
 const stateFiles = document.querySelector('#state-files');
 const scheduleFilter = document.querySelector('#schedule-filter');
-const scheduleView = document.querySelector('#schedule-view');
 const scheduleCount = document.querySelector('#schedule-count');
-const scheduleFolder = document.querySelector('#schedule-folder');
 let scheduleEntries = [];
+const localDate = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'),
+  String(date.getDate()).padStart(2, '0')].join('-');
+const formatDay = value => value.split('-').reverse().join('/');
+const hhmm = date => date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+function el(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
 function runKind(status) {
   if (!status || status.startsWith('Aguardando')) return null;
   if (status.startsWith('Em execução')) return { kind: 'run', label: 'Em execução' };
@@ -335,19 +411,30 @@ const outcomeKinds = {
   interrupted: { kind: 'fail', label: 'Interrompida' }, running: { kind: 'run', label: 'Em execução' }
 };
 function chip(info) {
-  const element = document.createElement('span');
-  element.className = 'chip ' + (info?.kind ?? 'off');
-  element.textContent = info?.label ?? 'Sem execução';
-  return element;
+  return el('span', 'chip ' + (info?.kind ?? 'off'), info?.label ?? 'Sem execução');
 }
 function fileList(details, files) {
   details.hidden = !files.length;
   details.querySelector('summary').textContent = files.length === 1 ? '1 arquivo gerado' : files.length + ' arquivos gerados';
-  details.querySelector('ul').replaceChildren(...files.map(path => {
-    const item = document.createElement('li');
-    item.textContent = path;
-    return item;
-  }));
+  details.querySelector('ul').replaceChildren(...files.map(path => el('li', '', path)));
+}
+function scheduleName(settings) {
+  return (settings.acronym || 'FORN') + '-' + settings.supplier;
+}
+function duration(ms) {
+  const seconds = Math.max(0, Math.round(ms / 1000));
+  if (seconds < 60) return seconds + 's';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return minutes + 'm ' + String(seconds % 60).padStart(2, '0') + 's';
+  return Math.floor(minutes / 60) + 'h ' + String(minutes % 60).padStart(2, '0') + 'm';
+}
+function until(date) {
+  const minutes = Math.round((date - Date.now()) / 60000);
+  if (minutes <= 0) return 'agora';
+  if (minutes < 60) return 'em ' + minutes + ' min';
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return 'em ' + hours + 'h' + (minutes % 60 ? ' ' + String(minutes % 60).padStart(2, '0') + 'm' : '');
+  return 'em ' + Math.round(hours / 24) + ' dias';
 }
 const progressContainer = document.querySelector('#export-progress');
 const progressBar = document.querySelector('#progress-bar');
@@ -356,6 +443,7 @@ const progressPercent = document.querySelector('#progress-percent');
 const manual = document.querySelector('#manual');
 const scheduleList = document.querySelector('#schedule-list');
 const scheduleTitle = document.querySelector('#schedule-title');
+const scheduleLast = document.querySelector('#schedule-last');
 const saveButton = document.querySelector('#save');
 let scheduleId = null;
 const defaultLayout = fields.layoutVersion.value;
@@ -366,15 +454,27 @@ let scheduleListState = '';
 let startEdited = false;
 let endEdited = false;
 let defaultDate = '';
+
+const views = { visao: 'Visão geral', agendamento: 'Agendar ou exportar', historico: 'Histórico de gerações' };
+let currentView = 'visao';
+function showView() {
+  const name = location.hash.slice(1);
+  currentView = views[name] ? name : 'visao';
+  document.querySelectorAll('.view').forEach(view => { view.hidden = view.id !== 'view-' + currentView; });
+  document.querySelectorAll('.nav a').forEach(link =>
+    link.setAttribute('aria-current', link.getAttribute('href') === '#' + currentView ? 'page' : 'false'));
+  document.querySelector('#view-title').textContent = views[currentView];
+  if (currentView === 'visao') { loadActivity(); loadLog(); }
+}
+addEventListener('hashchange', showView);
+
 function applyDefaultDate(date) {
   defaultDate = date;
   fields.start.max = fields.date.max = date;
   if (!endEdited) fields.date.value = date;
   if (!startEdited) fields.start.value = fields.date.value;
 }
-const today = new Date();
-applyDefaultDate([today.getFullYear(), today.getMonth() + 1, today.getDate()]
-  .map(value => String(value).padStart(2, '0')).join('-'));
+applyDefaultDate(localDate(new Date()));
 fetch('/api/oracle/today').then(async result => {
   if (result.ok) applyDefaultDate((await result.json()).date);
 }).catch(() => {});
@@ -448,9 +548,6 @@ const historyNext = document.querySelector('#history-next');
 const historySubmit = historyForm.querySelector('button[type=submit]');
 let historyQuery = new URLSearchParams();
 let historyPage = 1;
-const localDate = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'),
-  String(date.getDate()).padStart(2, '0')].join('-');
-const formatDay = value => value.split('-').reverse().join('/');
 const historyToday = new Date();
 historyForm.elements.to.value = localDate(historyToday);
 historyToday.setDate(historyToday.getDate() - 6);
@@ -460,29 +557,24 @@ function renderHistory(entries) {
   historyResults.replaceChildren();
   const source = { manual: 'Manual', scheduled: 'Agendada', legacy: 'Registro importado' };
   for (const entry of entries) {
-    const row = document.createElement('article');
-    row.className = 'history-row';
+    const row = el('article', 'history-row');
     const info = outcomeKinds[entry.outcome] ?? runKind(entry.state.status);
-    const meta = document.createElement('span');
-    meta.className = 'meta';
     const period = entry.from && entry.to
       ? 'dados de ' + formatDay(entry.from) + (entry.to === entry.from ? '' : ' a ' + formatDay(entry.to))
       : null;
     const requested = entry.requested && (entry.requested === 'All' ? 'todos os arquivos'
       : expandFiles(entry.requested).map(file => fileLabels[file]).filter(Boolean).join(', '));
-    meta.textContent = [new Date(entry.startedAt).toLocaleString('pt-BR'), source[entry.source],
-      entry.branch && 'Filial ' + entry.branch, entry.supplier && 'Fornecedor ' + entry.supplier, period, requested]
-      .filter(Boolean).join(' · ');
+    const took = entry.state.at && entry.outcome !== 'running'
+      ? duration(new Date(entry.state.at) - new Date(entry.startedAt)) : null;
+    const meta = el('span', 'meta', [new Date(entry.startedAt).toLocaleString('pt-BR'), source[entry.source],
+      entry.branch && 'Filial ' + entry.branch, entry.supplier && 'Fornecedor ' + entry.supplier, period, requested,
+      took, entry.attempt > 1 && 'tentativa ' + entry.attempt]
+      .filter(Boolean).join(' · '));
     row.append(chip(info), meta);
-    if (info?.kind !== 'ok') {
-      const detail = document.createElement('span');
-      detail.className = 'detail';
-      detail.textContent = entry.state.status;
-      row.append(detail);
-    }
+    if (info?.kind !== 'ok') row.append(el('span', 'detail', entry.state.status));
     if (entry.state.files.length) {
-      const files = document.createElement('details');
-      files.append(document.createElement('summary'), document.createElement('ul'));
+      const files = el('details');
+      files.append(el('summary'), el('ul'));
       fileList(files, entry.state.files);
       row.append(files);
     }
@@ -523,7 +615,12 @@ historyPrevious.addEventListener('click', () => loadHistory(historyPage - 1));
 historyNext.addEventListener('click', () => loadHistory(historyPage + 1));
 historyForm.requestSubmit();
 
-function selectSchedule(entry) {
+function describeLastRun(entry) {
+  const run = entry?.lastRun;
+  if (!run?.at) return entry ? 'Ainda não executado' : '';
+  return 'Última: ' + (scheduleInfo(entry)?.label ?? '') + ' · ' + new Date(run.at).toLocaleString('pt-BR');
+}
+function selectSchedule(entry, navigate = false) {
   scheduleId = entry?.id ?? null;
   const values = entry?.settings ?? { branch: '', supplier: '', output: '', time: '06:00', acronym: '', enabled: false };
   for (const name of ['branch','supplier','output','time','acronym']) fields[name].value = values[name] || '';
@@ -536,105 +633,260 @@ function selectSchedule(entry) {
   fileChoices.forEach(choice => { choice.checked = selected.includes(choice.value); });
   fields.mode.value = 'custom';
   fields.start.required = false;
-  scheduleTitle.textContent = entry
-    ? 'Editar agendamento' + (values.acronym ? ' · ' + values.acronym : '')
-    : 'Novo agendamento ou exportação manual';
-  scheduleList.querySelectorAll('.schedule-item').forEach(item =>
+  message.textContent = '';
+  scheduleTitle.textContent = entry ? 'Editar agendamento · ' + scheduleName(values) : 'Novo agendamento ou exportação manual';
+  scheduleLast.textContent = describeLastRun(entry);
+  scheduleList.querySelectorAll('.sched').forEach(item =>
     item.setAttribute('aria-current', String(item.dataset.id === scheduleId)));
+  if (navigate) location.hash = '#agendamento';
+}
+function openSchedule(id) {
+  const entry = scheduleEntries.find(item => item.id === id);
+  if (entry) selectSchedule(entry, true);
 }
 document.querySelector('#new-schedule').addEventListener('click', () => {
-  selectSchedule(null);
+  selectSchedule(null, true);
   fields.branch.focus();
 });
 function scheduleInfo(entry) {
   if (!entry.settings.enabled) return { kind: 'off', label: 'Desativado' };
   const info = runKind(entry.lastRun?.status);
   if (entry.retry && info?.kind !== 'run')
-    return { kind: 'fail', label: 'Nova tentativa ' + new Date(entry.retry.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) };
+    return { kind: 'warn', label: 'Nova tentativa ' + hhmm(new Date(entry.retry.at)), retry: true };
   return info;
 }
 function renderSchedules(entries) {
-  const signature = JSON.stringify(entries) + '|' + scheduleFilter.value + '|' + scheduleView.value;
+  const signature = JSON.stringify(entries) + '|' + scheduleFilter.value + '|' + scheduleId;
   if (signature === scheduleListState) return;
   scheduleListState = signature;
   scheduleEntries = entries;
-  const active = entries.filter(entry => entry.settings.enabled).length;
-  const failing = entries.filter(entry => scheduleInfo(entry)?.kind === 'fail').length;
-  scheduleCount.textContent = entries.length
-    ? entries.length + ' · ' + active + (active === 1 ? ' ativo' : ' ativos') + (failing ? ' · ' + failing + ' com falha' : '')
-    : '';
-  const folders = [...new Set(entries.map(entry => entry.settings.output))];
-  scheduleFolder.hidden = folders.length !== 1;
-  scheduleFolder.textContent = folders.length === 1 ? 'Todos gravam em ' + folders[0] : '';
-  const allFiles = files => expandFiles(files).length === presets.full.length;
+  scheduleCount.textContent = entries.length ? '· ' + entries.length : '';
   const query = scheduleFilter.value.trim().toLowerCase();
   const shown = entries.filter(entry => {
-    const info = scheduleInfo(entry);
-    if (scheduleView.value === 'fail' && info?.kind !== 'fail') return false;
-    if (scheduleView.value === 'off' && entry.settings.enabled) return false;
     const { acronym, supplier, branch } = entry.settings;
-    return !query || [acronym, 'forn. ' + supplier, 'filial ' + branch, String(supplier)]
+    return !query || [acronym, 'forn ' + supplier, 'filial ' + branch, String(supplier), scheduleName(entry.settings)]
       .some(text => String(text ?? '').toLowerCase().includes(query));
-  }).sort((a, b) => a.settings.time.localeCompare(b.settings.time));
+  }).sort((a, b) => Number(a.settings.branch) - Number(b.settings.branch) || a.settings.time.localeCompare(b.settings.time));
   scheduleList.replaceChildren();
   if (!shown.length) {
-    const empty = document.createElement('p');
-    empty.className = 'empty-list';
-    empty.textContent = entries.length ? 'Nenhum agendamento corresponde ao filtro.' : 'Cadastre o primeiro agendamento no formulário.';
-    scheduleList.append(empty);
+    scheduleList.append(el('p', 'empty-list', entries.length ? 'Nenhum agendamento corresponde ao filtro.' : 'Nenhum agendamento ainda. Use Novo para cadastrar.'));
     return;
   }
+  let branch = null;
   for (const entry of shown) {
     const { settings, lastRun } = entry;
+    if (settings.branch !== branch) {
+      branch = settings.branch;
+      const total = shown.filter(item => item.settings.branch === branch).length;
+      const group = el('div', 'group');
+      group.append(el('span', '', 'Filial ' + branch), el('span', '', String(total)));
+      scheduleList.append(group);
+    }
     const info = scheduleInfo(entry);
-    const row = document.createElement('button');
+    const row = el('button', 'sched' + (settings.enabled ? '' : ' disabled'));
     row.type = 'button';
-    row.className = 'schedule-item';
     row.dataset.id = entry.id;
     row.setAttribute('aria-current', String(entry.id === scheduleId));
-    const time = document.createElement('span');
-    time.className = 'time';
-    time.textContent = settings.time;
-    const name = document.createElement('span');
-    name.className = 'name';
-    const acronym = document.createElement('b');
-    acronym.textContent = settings.acronym || '—';
-    const extra = [' · Forn. ' + settings.supplier, 'Filial ' + settings.branch,
-      allFiles(entry.files) ? null : expandFiles(entry.files).map(value => fileLabels[value]).filter(Boolean).join(', '),
-      folders.length === 1 ? null : settings.output].filter(Boolean).join(' · ');
-    name.append(acronym, extra);
-    const layout = document.createElement('span');
-    layout.className = 'layout';
-    layout.textContent = settings.layoutVersion === '3.1./2' ? 'L2' : 'L3';
-    layout.title = 'Layout 11 versão ' + (settings.layoutVersion || '3.1./3');
-    const status = chip(info);
-    row.title = [lastRun?.status, lastRun?.at && new Date(lastRun.at).toLocaleString('pt-BR'),
-      entry.retry && 'Tentativa ' + entry.retry.attempt + ' de ' + entry.retry.max + ' às '
-        + new Date(entry.retry.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })]
-      .filter(Boolean).join('\n') || 'Ainda não executado';
-    row.append(time, name, layout, status);
-    if (info?.kind === 'fail' && lastRun?.status) {
-      const error = document.createElement('span');
-      error.className = 'error';
-      error.textContent = lastRun.status;
-      row.append(error);
-    }
-    row.setAttribute('aria-label', [settings.time, settings.acronym, 'fornecedor ' + settings.supplier,
-      'filial ' + settings.branch, status.textContent, 'editar'].filter(Boolean).join(', '));
-    row.addEventListener('click', () => { selectSchedule(entry); form.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    row.append(el('span', 'dot ' + (info?.kind ?? '')), el('span', 'name', scheduleName(settings)), el('span', 'time', settings.time));
+    row.title = [scheduleName(settings) + ' · Filial ' + settings.branch + ' · ' + (settings.layoutVersion === '3.1./2' ? 'Layout 3.1./2' : 'Layout 3.1./3'),
+      info?.label, lastRun?.at && new Date(lastRun.at).toLocaleString('pt-BR')].filter(Boolean).join('\n');
+    row.setAttribute('aria-label', [scheduleName(settings), settings.time, info?.label ?? 'sem execução', 'editar'].join(', '));
+    row.addEventListener('click', () => selectSchedule(entry, true));
     scheduleList.append(row);
   }
 }
 scheduleFilter.addEventListener('input', () => renderSchedules(scheduleEntries));
-scheduleView.addEventListener('change', () => renderSchedules(scheduleEntries));
+
+function nextRun(entry) {
+  const [hours, minutes] = entry.settings.time.split(':').map(Number);
+  const now = new Date();
+  const at = new Date(now);
+  at.setHours(hours, minutes, 0, 0);
+  if (entry.lastRun?.lastScheduled === localDate(now)) at.setDate(at.getDate() + 1);
+  return at;
+}
+function item(kind, name, tag, detail, onClick) {
+  const element = el('button', 'item ' + (kind ?? ''));
+  element.type = 'button';
+  element.append(el('span', 'name', name));
+  if (tag) element.append(el('span', 'tag', tag));
+  if (detail) element.append(el('p', '', detail));
+  if (onClick) element.addEventListener('click', onClick);
+  return element;
+}
+function shortMessage(status) {
+  return (status ?? '').split(' Detalhes no log:')[0].split(' Nova tentativa automática')[0];
+}
+let overviewState = '';
+function renderOverview(schedules, status, busy) {
+  const minute = Math.floor(Date.now() / 60000);
+  const signature = JSON.stringify([schedules, status, busy, minute]);
+  if (signature === overviewState) return;
+  overviewState = signature;
+  const enabled = schedules.filter(entry => entry.settings.enabled);
+
+  const attention = enabled.filter(entry => ['fail', 'warn'].includes(scheduleInfo(entry)?.kind) && (scheduleInfo(entry).retry || scheduleInfo(entry).kind === 'fail'));
+  document.querySelector('#attention-count').textContent = attention.length || '';
+  document.querySelector('#attention-list').replaceChildren(...(attention.length ? attention.map(entry => {
+    const info = scheduleInfo(entry);
+    const tag = info.retry ? 'tentativa ' + entry.retry.attempt + ' de ' + entry.retry.max : info.label.toLowerCase();
+    return item(info.kind, scheduleName(entry.settings), tag, shortMessage(entry.lastRun?.status), () => openSchedule(entry.id));
+  }) : [el('p', 'quiet', 'Nada aguardando ação.')]));
+
+  const running = schedules.find(entry => runKind(entry.lastRun?.status)?.kind === 'run');
+  const runningNow = document.querySelector('#running-now');
+  document.querySelector('#running-count').textContent = busy ? '1' : '0';
+  runningNow.replaceChildren(busy
+    ? el('div', 'running-name', running ? scheduleName(running.settings) + ' · Filial ' + running.settings.branch : 'Exportação manual')
+    : el('p', 'quiet', 'Nenhuma exportação em andamento.'));
+
+  const upcoming = enabled.map(entry => ({ entry, at: nextRun(entry), retry: null }))
+    .concat(enabled.filter(entry => entry.retry).map(entry => ({ entry, at: new Date(entry.retry.at), retry: entry.retry })))
+    .sort((a, b) => a.at - b.at);
+  document.querySelector('#upcoming-count').textContent = upcoming.length || '';
+  const todayKey = localDate(new Date());
+  document.querySelector('#upcoming-list').replaceChildren(...(upcoming.length ? upcoming.slice(0, 6).map(({ entry, at, retry }) => {
+    const when = (localDate(at) === todayKey ? 'hoje ' : 'amanhã ') + hhmm(at);
+    return item(retry ? 'warn' : '', scheduleName(entry.settings), retry ? 'nova tentativa ' + retry.attempt + ' de ' + retry.max : '',
+      until(at) + ' · ' + when, () => openSchedule(entry.id));
+  }) : [el('p', 'quiet', 'Nenhum agendamento ativo.')]));
+
+  const runsToday = enabled.filter(entry => entry.lastRun?.lastScheduled === todayKey);
+  const okToday = runsToday.filter(entry => ['ok', 'warn'].includes(runKind(entry.lastRun.status)?.kind) && !entry.retry).length;
+  document.querySelector('#ok-ratio').textContent = enabled.length ? okToday + '/' + enabled.length : '–';
+}
+
+let activityState = '';
+async function loadActivity() {
+  const today = new Date();
+  const from = new Date(today);
+  from.setDate(from.getDate() - 1);
+  try {
+    const response = await fetch('/api/history?' + new URLSearchParams({ from: localDate(from), to: localDate(today), page: 1 }));
+    if (!response.ok) return;
+    const { entries } = await response.json();
+    const signature = JSON.stringify(entries) + scheduleEntries.length;
+    if (signature === activityState) return;
+    activityState = signature;
+    renderActivity(entries);
+  } catch { }
+}
+function runLabel(entry) {
+  const schedule = scheduleEntries.find(item => item.id === entry.scheduleId);
+  return schedule ? scheduleName(schedule.settings) : 'manual-' + (entry.supplier ?? '');
+}
+function runDuration(entry) {
+  const end = entry.outcome === 'running' || !entry.state.at ? new Date() : new Date(entry.state.at);
+  return end - new Date(entry.startedAt);
+}
+function renderActivity(entries) {
+  const todayKey = localDate(new Date());
+  const today = entries.filter(entry => localDate(new Date(entry.startedAt)) === todayKey)
+    .sort((a, b) => new Date(a.startedAt) - new Date(b.startedAt));
+  const bars = document.querySelector('#today-bars');
+  document.querySelector('#today-count').textContent = today.length;
+  const counts = { ok: 0, warn: 0, fail: 0, run: 0 };
+  today.forEach(entry => { counts[(outcomeKinds[entry.outcome] ?? runKind(entry.state.status))?.kind ?? 'ok']++; });
+  const legend = [['ok', 'ok'], ['warn', 'sem dados'], ['fail', 'falhas'], ['run', 'em execução']]
+    .filter(([kind]) => counts[kind]).map(([kind, label]) => {
+      const span = el('span');
+      span.append(el('span', 'dot ' + kind), counts[kind] + ' ' + label);
+      return span;
+    });
+  document.querySelector('#today-legend').replaceChildren(...legend);
+  if (!today.length) {
+    bars.replaceChildren(el('div', 'empty', 'Nenhuma execução hoje.'));
+    document.querySelector('#axis-start').textContent = document.querySelector('#axis-end').textContent = '';
+    document.querySelector('#today-range').textContent = 'Hoje';
+    document.querySelector('#avg-duration').textContent = '–';
+  } else {
+    const longest = Math.max(...today.map(runDuration), 1);
+    bars.replaceChildren(...today.map(entry => {
+      const info = outcomeKinds[entry.outcome] ?? runKind(entry.state.status);
+      const bar = el('div', info?.kind ?? 'ok');
+      bar.style.height = Math.round(12 + 88 * runDuration(entry) / longest) + '%';
+      bar.title = runLabel(entry) + ' · ' + hhmm(new Date(entry.startedAt)) + ' · ' + duration(runDuration(entry)) + ' · ' + (info?.label ?? '');
+      return bar;
+    }));
+    const first = hhmm(new Date(today[0].startedAt));
+    const last = hhmm(new Date(today.at(-1).startedAt));
+    document.querySelector('#axis-start').textContent = first;
+    document.querySelector('#axis-end').textContent = last;
+    document.querySelector('#today-range').textContent = 'Hoje ' + first + '–' + last;
+    const finished = today.filter(entry => entry.outcome !== 'running');
+    document.querySelector('#avg-duration').textContent = finished.length
+      ? duration(finished.reduce((total, entry) => total + runDuration(entry), 0) / finished.length) : '–';
+  }
+  const recent = entries.slice(0, 8);
+  document.querySelector('#activity-list').replaceChildren(...(recent.length ? recent.map(entry => {
+    const info = outcomeKinds[entry.outcome] ?? runKind(entry.state.status);
+    const row = el('div', 'activity-row');
+    const started = new Date(entry.startedAt);
+    row.append(el('span', 'dot ' + (info?.kind ?? '')), el('span', 'name', runLabel(entry)),
+      el('span', 'when', (localDate(started) === todayKey ? '' : 'ontem ') + hhmm(started) + ' · ' + duration(runDuration(entry))));
+    row.title = (info?.label ?? '') + ' · ' + shortMessage(entry.state.status);
+    return row;
+  }) : [el('p', 'quiet', 'Nenhuma execução desde ontem.')]));
+}
+
+let logState = '';
+const logLines = document.querySelector('#log-lines');
+async function loadLog() {
+  try {
+    const response = await fetch('/api/log?lines=80');
+    if (!response.ok) return;
+    const entries = await response.json();
+    const signature = JSON.stringify(entries.at(-1)) + entries.length;
+    if (signature === logState) return;
+    logState = signature;
+    const atBottom = logLines.scrollHeight - logLines.scrollTop - logLines.clientHeight < 30;
+    logLines.replaceChildren(...(entries.length ? entries.map(entry => {
+      const row = el('div', 'log-row ' + entry.level);
+      row.append(el('span', 't', entry.time), el('span', 'lv', entry.level), el('span', '', entry.source + ': ' + entry.message));
+      if (entry.detail) row.title = entry.detail;
+      return row;
+    }) : [el('div', 'log-empty', 'Nenhuma linha registrada hoje.')]));
+    if (atBottom || !logState) logLines.scrollTop = logLines.scrollHeight;
+  } catch { }
+}
+
+async function loadHealth(refreshNow = false) {
+  try {
+    const response = refreshNow ? await send('/api/health/refresh', {}) : await fetch('/api/health');
+    const { report, checking } = await response.json();
+    const rows = document.querySelector('#health-rows');
+    if (!report) {
+      rows.replaceChildren(healthRow(null, 'Verificando conexões…'));
+      setTimeout(loadHealth, 3000);
+      return;
+    }
+    const folders = report.folders.map(check => healthRow(check.ok, check.ok ? 'Pasta de saída' : 'Pasta de saída', check.message, check.name));
+    rows.replaceChildren(healthRow(report.oracle.ok, 'Oracle', report.oracle.message),
+      ...(folders.length ? folders : [healthRow(null, 'Pasta de saída', 'sem agendamentos ativos')]),
+      el('div', 'subtle', (checking ? 'Verificando… ' : 'Verificado às ') + hhmm(new Date(report.at))));
+    if (checking) setTimeout(loadHealth, 3000);
+  } catch { }
+}
+function healthRow(ok, label, detail, title) {
+  const row = el('div', 'health-row');
+  const text = el('span');
+  text.append(el('b', '', label), detail ? ' · ' + detail : '');
+  row.append(el('span', 'dot ' + (ok === null ? '' : ok ? 'ok' : 'fail')), text);
+  if (title) row.title = title;
+  return row;
+}
+document.querySelector('#health-refresh').addEventListener('click', () => loadHealth(true));
+
+let wasBusy = false;
 async function refresh(loadSettings = false) {
   try {
     const { schedules, supplierLayouts: layouts, status, progress, busy } = await (await fetch('/api/status')).json();
     supplierLayouts = layouts ?? {};
     renderSchedules(schedules ?? []);
-    if (loadSettings && schedules?.length) selectSchedule(schedules[0]);
+    if (loadSettings && schedules?.length && !scheduleId) selectSchedule(schedules[0]);
+    if (scheduleId) scheduleLast.textContent = describeLastRun(scheduleEntries.find(entry => entry.id === scheduleId));
+    renderOverview(schedules ?? [], status, busy);
     manual.disabled = busy;
-    progressContainer.hidden = !progress;
     if (progress) {
       const label = progress.file
         ? progress.phase + ' · ' + progress.file + ' (' + progress.index + ' de ' + progress.total + ')'
@@ -644,27 +896,28 @@ async function refresh(loadSettings = false) {
       progressBar.setAttribute('aria-valuetext', progress.percent + '% · ' + label);
       progressPercent.textContent = progress.percent + '%';
     }
+    progressContainer.hidden = !progress || !busy;
     const info = runKind(status.status);
-    const titles = { ok: 'Exportação concluída', run: 'Exportação em andamento', warn: status.status.split('.')[0],
-      fail: info?.label === 'Interrompida' ? 'Exportação interrompida' : 'Falha na exportação' };
-    const title = info ? titles[info.kind] : status.status;
+    const title = info ? info.label : status.status;
     if (stateTitle.dataset.value !== info?.kind + title) {
       stateTitle.dataset.value = info?.kind + title;
-      stateTitle.replaceChildren(...(info ? [chip(info), ' '] : []), title);
+      stateTitle.replaceChildren(...(info ? [chip(info)] : [title]));
     }
-    progressContainer.hidden = !progress || (!busy && info?.kind !== 'fail');
     stateAt.textContent = status.at ? new Date(status.at).toLocaleString('pt-BR') : '';
-    const detail = info?.kind === 'fail' || info?.kind === 'warn' ? status.status : '';
+    const detail = info?.kind === 'fail' || info?.kind === 'warn' ? shortMessage(status.status) : '';
     if (stateMessage.textContent !== detail) stateMessage.textContent = detail;
     if (stateFiles.dataset.files !== JSON.stringify(status.files)) {
       stateFiles.dataset.files = JSON.stringify(status.files);
       fileList(stateFiles, status.files);
     }
+    document.querySelector('#updated-at').textContent = 'atualizado ' + hhmm(new Date());
+    if (wasBusy !== busy) { wasBusy = busy; loadActivity(); }
     return busy;
   } catch {
     progressContainer.hidden = true;
     stateTitle.textContent = 'Painel sem conexão com o serviço.';
     stateAt.textContent = stateMessage.textContent = '';
+    document.querySelector('#updated-at').textContent = 'sem conexão';
   }
 }
 form.addEventListener('submit', async event => {
@@ -678,6 +931,7 @@ form.addEventListener('submit', async event => {
     selectSchedule(saved);
     message.textContent = 'Agendamento salvo.';
     await refresh();
+    loadHealth(true);
   } catch (error) { message.textContent = error.message; }
   finally { saveButton.disabled = false; }
 });
@@ -690,7 +944,7 @@ manual.addEventListener('click', async () => {
   }
   try {
     await send('/api/run', { settings: settings(), date: fields.date.value + 'T00:00:00', start: fields.start.value ? fields.start.value + 'T00:00:00' : null, files, closing: fields.mode.value === "closing" });
-    message.textContent = 'Exportação solicitada.';
+    message.textContent = 'Exportação solicitada. Acompanhe em Visão geral.';
     await refresh();
   } catch (error) { message.textContent = error.message; }
 });
@@ -711,11 +965,9 @@ function configureLookup(container) {
     position = -1;
   }
   function showFeedback(text) {
-    const message = document.createElement('div');
-    message.className = 'lookup-feedback';
-    message.setAttribute('role', 'status');
-    message.textContent = text;
-    menu.replaceChildren(message);
+    const feedback = el('div', 'lookup-feedback', text);
+    feedback.setAttribute('role', 'status');
+    menu.replaceChildren(feedback);
   }
   function select(item) {
     field.value = item.code;
@@ -756,24 +1008,18 @@ function configureLookup(container) {
         menu.replaceChildren();
         if (!items.length) showFeedback('Nenhum resultado.');
         for (const [index, item] of items.entries()) {
-          const option = document.createElement('div');
-          const code = document.createElement('strong');
-          const label = document.createElement('span');
-          code.className = 'lookup-code';
-          code.textContent = item.code;
-          label.textContent = item.name;
-          option.className = 'lookup-item';
+          const option = el('div', 'lookup-item');
+          option.append(el('strong', 'lookup-code', item.code), el('span', '', item.name));
           option.id = menu.id + '-' + index;
           option.setAttribute('role', 'option');
           option.setAttribute('aria-selected', 'false');
-          option.append(code, label);
           option.addEventListener('pointerdown', event => event.preventDefault());
           option.addEventListener('click', () => select(item));
           menu.append(option);
         }
       } catch (error) {
         if (error.name !== 'AbortError' && !menu.hidden)
-          showFeedback('Pesquisa indisponível. Confira a conexão Oracle pela engrenagem.');
+          showFeedback('Pesquisa indisponível. Confira a conexão Oracle em Configurações.');
       }
     }, delay);
   }
@@ -815,7 +1061,7 @@ const oracleMessage = document.querySelector('#oracle-message');
 const testButton = document.querySelector('#test-oracle');
 function options(id, values) {
   document.querySelector(id).replaceChildren(...values.map(value => {
-    const option = document.createElement('option');
+    const option = el('option');
     option.value = value;
     return option;
   }));
@@ -828,7 +1074,7 @@ async function loadOracle() {
   if (!result.ok) throw new Error('Não foi possível ler a configuração Oracle.');
   const config = await result.json();
   oracleAlias.textContent = config.hasPassword && config.alias
-    ? 'Oracle · ' + (config.alias.startsWith('(') ? 'Descritor direto' : config.alias)
+    ? 'Oracle · ' + (config.alias.startsWith('(') ? 'descritor direto' : config.alias) + ' · ' + config.user
     : 'Oracle sem configuração';
   oracleFields.tnsDirectory.value = config.directory;
   oracleFields.alias.value = config.alias;
@@ -857,6 +1103,7 @@ async function oracleAction(test) {
       oracleFields.password.value = '';
       await loadOracle();
       oracleMessage.textContent = 'Conexão salva.';
+      loadHealth(true);
     }
   } catch (error) { oracleMessage.textContent = error.message; }
   finally { testButton.disabled = false; }
@@ -873,13 +1120,9 @@ function shareInput() {
 }
 function renderShares(list) {
   document.querySelector('#share-list').replaceChildren(...list.map(item => {
-    const row = document.createElement('li');
-    const text = document.createElement('span');
-    text.textContent = item.share + ' · ' + item.user;
-    const edit = document.createElement('button');
+    const row = el('li');
+    const edit = el('button', 'secondary', 'Editar');
     edit.type = 'button';
-    edit.className = 'secondary';
-    edit.textContent = 'Editar';
     edit.addEventListener('click', () => {
       shareFields.share.value = item.share;
       shareFields.user.value = item.user;
@@ -887,10 +1130,8 @@ function renderShares(list) {
       shareFields.password.placeholder = 'Senha salva nesta conta Windows';
       shareMessage.textContent = '';
     });
-    const remove = document.createElement('button');
+    const remove = el('button', 'secondary', 'Remover');
     remove.type = 'button';
-    remove.className = 'secondary';
-    remove.textContent = 'Remover';
     remove.addEventListener('click', async () => {
       if (!confirm('Remover a credencial de ' + item.share + '?')) return;
       try {
@@ -898,10 +1139,9 @@ function renderShares(list) {
         shareMessage.textContent = 'Credencial removida.';
       } catch (error) { shareMessage.textContent = error.message; }
     });
-    const buttons = document.createElement('span');
-    buttons.className = 'actions';
+    const buttons = el('span', 'actions');
     buttons.append(edit, remove);
-    row.append(text, buttons);
+    row.append(el('span', '', item.share + ' · ' + item.user), buttons);
     return row;
   }));
 }
@@ -922,6 +1162,7 @@ async function shareAction(test) {
       shareFields.password.value = '';
       shareFields.password.placeholder = 'Senha salva nesta conta Windows';
       shareMessage.textContent = 'Credencial salva.';
+      loadHealth(true);
     }
   } catch (error) { shareMessage.textContent = error.message; }
   finally { shareTest.disabled = false; }
@@ -931,13 +1172,20 @@ shareForm.addEventListener('submit', event => { event.preventDefault(); shareAct
 shareFields.share.addEventListener('input', () => { shareFields.password.placeholder = ''; });
 openOracle.addEventListener('click', () => loadShares().catch(error => { shareMessage.textContent = error.message; }));
 oracleDialog.addEventListener('close', () => { shareFields.password.value = ''; shareMessage.textContent = ''; });
+
 async function pollStatus(loadSettings = false) {
   const busy = await refresh(loadSettings);
   setTimeout(pollStatus, busy ? 450 : 1500);
 }
-pollStatus(true);
+function every(ms, task) {
+  setInterval(() => { if (!document.hidden) task(); }, ms);
+}
+document.querySelector('#log-folder').textContent = 'log do dia';
+showView();
+pollStatus(true).then(() => loadActivity());
+loadHealth();
+every(20000, () => { if (currentView === 'visao') loadActivity(); });
+every(4000, () => { if (currentView === 'visao') loadLog(); });
+every(60000, () => loadHealth());
 </script>
 </body></html>
-
-
-
