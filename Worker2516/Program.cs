@@ -115,6 +115,22 @@ app.MapPost("/api/schedules", (ScheduleInput input, ExportWorker worker) =>
     var saved = worker.Save(input.Settings, files, input.Id);
     return saved is null ? Results.NotFound("Agendamento não encontrado.") : Results.Ok(saved);
 });
+app.MapPost("/api/schedules/remove", (ScheduleRemovalInput input, ExportWorker worker) =>
+{
+    try
+    {
+        return worker.Remove(input.Id) switch
+        {
+            ScheduleRemoval.Removed => Results.NoContent(),
+            ScheduleRemoval.Running => Results.Conflict("Este agendamento está em execução. Aguarde o término para excluir."),
+            _ => Results.NotFound("Agendamento não encontrado.")
+        };
+    }
+    catch (Microsoft.Data.Sqlite.SqliteException)
+    {
+        return Results.Problem("O serviço não conseguiu excluir o agendamento.");
+    }
+});
 app.MapPost("/api/run", (ManualRun input, ExportWorker worker) =>
 {
     if (input.Settings is null || !input.Settings.Valid || input.Date == default || input.Date.Date > DateTime.Today)
@@ -199,6 +215,7 @@ static bool TrySelectFiles(ExportFiles[]? requested, out ExportFiles files)
 
 record SupplierLayoutInput(int Supplier, string? LayoutVersion);
 record ScheduleInput(Guid? Id, Settings Settings, ExportFiles[] Files);
+record ScheduleRemovalInput(Guid Id);
 record ManualRun(Settings Settings, DateTime Date, DateTime? Start = null, bool Full = true, bool Closing = false, ExportFiles[]? Files = null);
 
 

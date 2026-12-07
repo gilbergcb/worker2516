@@ -155,6 +155,8 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min
 button.secondary{background:white;color:var(--teal-dark);border-color:var(--control)}
 button:hover{background:var(--teal-dark);color:white}
 button.secondary:hover{background:var(--soft);color:var(--teal-dark)}
+button.danger{background:white;color:var(--fail);border-color:var(--fail)}
+button.danger:hover{background:var(--fail);color:white}
 button:disabled{cursor:default;opacity:.55}
 button.icon-button{flex:none;width:40px;padding:0}
 button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
@@ -297,7 +299,8 @@ dialog[open]{animation:dialog-in .18s ease-out both}
 <div class="form-section"><h3>Agendamento diário</h3>
 <label class="check"><input name="enabled" type="checkbox"> Ativar execução diária</label>
 <p class="hint">Usa o estoque histórico do dia anterior e o horário local do Windows. Falhas de rede ou do Oracle são repetidas até 3 vezes.</p>
-<div class="section-actions"><button id="save" class="secondary" type="submit">Salvar agendamento</button></div>
+<div class="section-actions"><button id="save" class="secondary" type="submit">Salvar agendamento</button>
+<button id="remove-schedule" class="danger" type="button" hidden>Excluir agendamento</button></div>
 </div>
 <div class="form-section"><h3>Exportação manual</h3>
 <div class="grid-3">
@@ -445,6 +448,7 @@ const scheduleList = document.querySelector('#schedule-list');
 const scheduleTitle = document.querySelector('#schedule-title');
 const scheduleLast = document.querySelector('#schedule-last');
 const saveButton = document.querySelector('#save');
+const removeButton = document.querySelector('#remove-schedule');
 let scheduleId = null;
 const defaultLayout = fields.layoutVersion.value;
 let supplierLayouts = {};
@@ -636,6 +640,7 @@ function selectSchedule(entry, navigate = false) {
   message.textContent = '';
   scheduleTitle.textContent = entry ? 'Editar agendamento · ' + scheduleName(values) : 'Novo agendamento ou exportação manual';
   scheduleLast.textContent = describeLastRun(entry);
+  removeButton.hidden = !entry;
   scheduleList.querySelectorAll('.sched').forEach(item =>
     item.setAttribute('aria-current', String(item.dataset.id === scheduleId)));
   if (navigate) location.hash = '#agendamento';
@@ -773,7 +778,9 @@ async function loadActivity() {
 }
 function runLabel(entry) {
   const schedule = scheduleEntries.find(item => item.id === entry.scheduleId);
-  return schedule ? scheduleName(schedule.settings) : 'manual-' + (entry.supplier ?? '');
+  if (schedule) return scheduleName(schedule.settings);
+  // Execução de um agendamento já excluído: não confundir com exportação manual.
+  return (entry.scheduleId ? 'excluído-' : 'manual-') + (entry.supplier ?? '');
 }
 function runDuration(entry) {
   const end = entry.outcome === 'running' || !entry.state.at ? new Date() : new Date(entry.state.at);
@@ -934,6 +941,23 @@ form.addEventListener('submit', async event => {
     loadHealth(true);
   } catch (error) { message.textContent = error.message; }
   finally { saveButton.disabled = false; }
+});
+removeButton.addEventListener('click', async () => {
+  const entry = scheduleEntries.find(item => item.id === scheduleId);
+  if (!entry) return;
+  const { branch, time } = entry.settings;
+  const name = scheduleName(entry.settings);
+  if (!confirm('Excluir o agendamento ' + name + ' (filial ' + branch + ', ' + time + ')?\n\n'
+    + 'Ele deixa de rodar e não pode ser recuperado. O histórico e os arquivos já gerados são mantidos.')) return;
+  removeButton.disabled = true;
+  try {
+    await send('/api/schedules/remove', { id: entry.id });
+    if (scheduleId === entry.id) selectSchedule(null);
+    message.textContent = 'Agendamento ' + name + ' excluído.';
+    await refresh();
+    loadHealth(true);
+  } catch (error) { message.textContent = error.message; }
+  finally { removeButton.disabled = false; }
 });
 manual.addEventListener('click', async () => {
   if (!form.reportValidity() || !fields.date.value) return;

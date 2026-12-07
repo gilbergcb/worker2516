@@ -3,6 +3,7 @@ using Microsoft.Data.Sqlite;
 
 sealed record RunState(string Status, DateTime? At, string[] Files, DateOnly? LastScheduled);
 sealed record ScheduleEntry(Guid Id, Settings Settings, ExportFiles Files);
+enum ScheduleRemoval { Removed, NotFound, Running }
 
 [System.Runtime.Versioning.SupportedOSPlatform("windows")]
 sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettings, NetworkShares shares, ExportStore store) : BackgroundService
@@ -17,6 +18,7 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
     Job? pending;
     ExportProgress? progress;
     bool busy;
+    Guid? runningSchedule;
 
     // Intervalos entre as novas tentativas de um agendamento que falhou por rede ou banco indisponível.
     static readonly TimeSpan[] RetryDelays = [TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(30)];
@@ -118,6 +120,23 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
         }
     }
 
+    public ScheduleRemoval Remove(Guid id)
+    {
+        lock (gate)
+        {
+            var entry = schedules.FirstOrDefault(schedule => schedule.Id == id);
+            if (entry is null) return ScheduleRemoval.NotFound;
+            if (runningSchedule == id) return ScheduleRemoval.Running;
+            store.DeleteSchedule(id);
+            schedules = schedules.Where(schedule => schedule.Id != id).ToArray();
+            retries.Remove(id);
+            history.Remove(id);
+            log.LogInformation("Agendamento {ScheduleId} excluído pelo painel. Filial {Branch}, fornecedor {Supplier}, horário {Time}.",
+                id, entry.Settings.Branch, entry.Settings.Supplier, entry.Settings.Time);
+            return ScheduleRemoval.Removed;
+        }
+    }
+
     public bool Queue(Settings value, DateTime start, DateTime date, ExportFiles files)
     {
         lock (gate)
@@ -188,6 +207,7 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
                 }
                 if (job is null) continue;
                 busy = true;
+                runningSchedule = job.ScheduleId;
                 progress = ExportProgress.Start(job.Files);
                 status = new("Em execução", now, [], scheduled);
                 if (job.ScheduleId is Guid id)
@@ -268,7 +288,11 @@ sealed class ExportWorker(ILogger<ExportWorker> log, OracleSettings oracleSettin
             }
             finally
             {
-                lock (gate) busy = false;
+                lock (gate)
+                {
+                    busy = false;
+                    runningSchedule = null;
+                }
             }
         }
     }

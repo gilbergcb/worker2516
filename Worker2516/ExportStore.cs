@@ -69,6 +69,13 @@ sealed class ExportStore
         tx.Commit();
     }
 
+    // As execuções já registradas continuam no histórico até o fim da retenção.
+    public void DeleteSchedule(Guid id)
+    {
+        using var db = Open();
+        Execute(db, null, "DELETE FROM schedules WHERE id = $id", ("$id", id));
+    }
+
     public RunState? Latest()
     {
         using var db = Open();
@@ -95,6 +102,7 @@ sealed class ExportStore
             SELECT payload FROM runs
             WHERE id IN (SELECT MAX(id) FROM runs WHERE schedule_id IS NOT NULL AND run_day = $day GROUP BY schedule_id)
               AND outcome IN ('interrupted', 'failed')
+              AND schedule_id IN (SELECT id FROM schedules)
             """, row => Deserialize<RunLog>(row.GetString(0)), ("$day", today.DayNumber));
     }
 
