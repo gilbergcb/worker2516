@@ -1,6 +1,7 @@
 using System.Text;
 using System.Globalization;
 using Oracle.ManagedDataAccess.Client;
+using Oracle.ManagedDataAccess.Types;
 
 static class AdditionalExport
 {
@@ -31,10 +32,10 @@ static class AdditionalExport
                 var corporate = Corporate(Text(19), Text(2));
                 records.Add(format.Render([
                     Text(1), corporate ? Text(2) : "", Text(3), Text(4), Text(5),
-                    reader.IsDBNull(6) ? "0" : Text(6), reader.GetDecimal(7).ToString("00000000000000.0000", Culture),
-                    reader.GetDecimal(8).ToString("00000.00", Culture), Text(9), Text(10),
+                    reader.IsDBNull(6) ? "0" : Text(6), Number(reader, 7).ToString("00000000000000.0000", Culture),
+                    Number(reader, 8).ToString("00000.00", Culture), Text(9), Text(10),
                     Text(11), corporate ? Text(12) : "", Text(13), Text(14) + Text(15),
-                    Text(16), reader.GetDecimal(17).ToString("00000.00", Culture), Text(18)
+                    Text(16), Number(reader, 17).ToString("00000.00", Culture), Text(18)
                 ]));
             }
         }
@@ -53,7 +54,7 @@ static class AdditionalExport
             return [
                 text(1,14), Visible(2,18), Visible(3,40), Visible(4,40), Visible(5,30), Visible(6,9),
                 text(7,30), text(8,2), "", Visible(9,20), Visible(10,20), "", Visible(11,18),
-                text(12,20), text(14,10), reader.GetDecimal(15).ToString("000.00", Culture)
+                text(12,20), text(14,10), Number(reader, 15).ToString("000.00", Culture)
             ];
         });
         if (includeSalesForce) preparing("Força de Vendas");
@@ -99,6 +100,11 @@ static class AdditionalExport
         }
     }
 
+    // Uma divisão no Oracle pode trazer até 40 dígitos, e o decimal do .NET só comporta 28 com segurança:
+    // GetDecimal falharia com OverflowException, então o excesso é arredondado antes da conversão.
+    static decimal Number(OracleDataReader reader, int col) =>
+        OracleDecimal.SetPrecision(reader.GetOracleDecimal(col), 28).Value;
+
     delegate string FieldReader(int col, int width = int.MaxValue);
     static bool Corporate(string type, string document) => type == "J" || (type.Length == 0 && document.Length == 14);
 
@@ -120,7 +126,7 @@ static class AdditionalExport
         {
             string Text(int index) => Convert.ToString(reader.GetValue(index), Culture) ?? "";
             records.Add(stock
-                ? Layout.Stock(Text(1), Text(2), reader.GetDecimal(3), Text(6), Text(4), Text(5))
+                ? Layout.Stock(Text(1), Text(2), Number(reader, 3), Text(6), Text(4), Text(5))
                 : Layout.Product(string.Concat(Text(1).Where(char.IsAsciiDigit)), Text(2), Text(3),
                     Text(5), Text(7), Text(8).Replace((char)39, ' '), Text(10)));
         }
